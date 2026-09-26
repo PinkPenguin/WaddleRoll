@@ -47,8 +47,8 @@ what "centered" means visually.
 
 import random
 
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QAbstractButton, QGraphicsDropShadowEffect
-from PySide6.QtCore import Qt, QTimer, Signal, QRectF
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QAbstractButton, QGraphicsDropShadowEffect, QGraphicsOpacityEffect
+from PySide6.QtCore import Qt, QTimer, Signal, QRectF, QPropertyAnimation
 from PySide6.QtGui import QColor, QPainter, QPen
 
 IDLE_INTERVAL_MS = 35  # constant, fastest tick while idling
@@ -81,7 +81,7 @@ class LockToggle(QAbstractButton):
     again.
     """
 
-    def __init__(self, color: str, size: int = 14, unlocked_opacity: float = 0.10, parent=None):
+    def __init__(self, color: str, size: int = 14, unlocked_opacity: float = 0.35, parent=None):
         super().__init__(parent)
         self.setCheckable(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -380,6 +380,13 @@ class SlotMachine(QWidget):
         self._result = None
         self._mode = "stopped"  # "idle" | "spinning" | "stopped"
 
+        # Lazily created on first fade_in() call, not here -- a
+        # SlotMachine that never calls fade_in() should have zero
+        # graphics effect applied to it at all, identical to every
+        # existing usage before this capability existed.
+        self._fade_effect = None
+        self._fade_animation = None
+
     def _make_label(self, color, size, bold=False):
         lbl = QLabel("", self)
         lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -454,6 +461,57 @@ class SlotMachine(QWidget):
         worrying about redundant signal emissions."""
         if self.lock_checkbox:
             self.lock_checkbox.setChecked(locked)
+
+    def fade_in(self, duration_ms: int = 400):
+        """Makes this widget visible via a fade (opacity 0->1) instead
+        of an instant pop-in -- for a widget that was deliberately
+        hidden (setVisible(False)) and is now being revealed as a
+        specific UI moment, e.g. WoW's profession slots, held back
+        until another result's own reveal finishes first; popping in
+        at full opacity while already mid-spin read as jarring next to
+        a deliberately quiet reveal happening elsewhere.
+
+        A fresh QGraphicsOpacityEffect + QPropertyAnimation is created
+        on EVERY call here, never cached and reused across calls --
+        Qt's C++ ownership model means setGraphicsEffect() takes
+        ownership of the effect, and detaching it later
+        (_clear_fade_effect, setGraphicsEffect(None)) actually DELETES
+        the underlying C++ object, not just detaches it. Caching that
+        object and trying to re-attach it on a later call crashes with
+        "Internal C++ object already deleted" -- a real crash this
+        design hit and fixed, not a hypothetical. Creating fresh each
+        time costs one small object allocation per fade, which is
+        negligible next to actually working.
+
+        Any previous fade still in progress is explicitly stopped
+        first, before its target effect gets replaced -- otherwise
+        that old animation could still be ticking against an effect
+        object that's about to be deleted, which is the same crash
+        again from a different angle.
+
+        The effect is removed entirely once THIS fade finishes
+        (_clear_fade_effect), rather than staying permanently attached
+        at opacity=1.0 -- a QGraphicsEffect wrapper on this widget can
+        interact with its own child's separate effect (current_lbl's
+        landing glow) and the frequent per-tick repaints a spin()
+        triggers; once fully faded in, this widget goes back to
+        rendering with no effect at all, exactly as if fade_in() were
+        never called."""
+        if self._fade_animation is not None:
+            self._fade_animation.stop()
+
+        self._fade_effect = QGraphicsOpacityEffect(self)
+        self.setGraphicsEffect(self._fade_effect)
+        self._fade_animation = QPropertyAnimation(self._fade_effect, b"opacity", self)
+        self._fade_animation.setStartValue(0.0)
+        self._fade_animation.setEndValue(1.0)
+        self._fade_animation.setDuration(duration_ms)
+        self._fade_animation.finished.connect(self._clear_fade_effect)
+        self.setVisible(True)
+        self._fade_animation.start()
+
+    def _clear_fade_effect(self):
+        self.setGraphicsEffect(None)
 
     def start_idle(self, pool):
         """Begin continuous fast spinning with no landing -- the default

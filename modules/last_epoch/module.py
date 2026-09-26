@@ -23,8 +23,8 @@ class Module(GameModule):
     icon = "⏳"
 
     # Distinct window proportions per-module, per your request
-    default_size = (580, 650)
-    min_size = (580, 650)
+    default_size = (580, 610)
+    min_size = (580, 610)
 
     def get_widget(self, parent=None):
         return LastEpochWidget(config_dir=CONFIG_DIR, assets_dir=ASSETS_DIR, parent=parent)

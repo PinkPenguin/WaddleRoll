@@ -34,8 +34,10 @@ from modules.poe1.roller import (
 )
 from ui.last_roll import load_last_roll, save_last_roll
 from ui.roll_history import append_roll_history, load_roll_history, open_roll_history_dialog
+from ui.manage_menu import open_manage_menu
 from modules.poe1.editor import open_skills_editor, open_classes_editor
 from ui.slot_machine import SlotMachine
+from ui.fade_label import FadeLabel
 from ui.version_badge import VersionBadge
 from ui.config_folder import open_config_folder
 from ui.background_widget import BackgroundWidget
@@ -203,15 +205,9 @@ class PoE1Widget(QWidget):
         tools = QHBoxLayout()
         tools.setSpacing(10)
         tools.addStretch(1)
-        manage_skills_btn = _tool_button("Manage Skills")
-        manage_skills_btn.clicked.connect(self._manage_skills)
-        tools.addWidget(manage_skills_btn)
-        manage_classes_btn = _tool_button("Manage Classes")
-        manage_classes_btn.clicked.connect(self._manage_classes)
-        tools.addWidget(manage_classes_btn)
-        open_folder_btn = _tool_button("Open Config Folder")
-        open_folder_btn.clicked.connect(self._open_config_folder)
-        tools.addWidget(open_folder_btn)
+        manage_btn = _tool_button("Manage Config")
+        manage_btn.clicked.connect(self._open_manage_config)
+        tools.addWidget(manage_btn)
         root.addLayout(tools)
 
         root.addWidget(_divider())
@@ -299,10 +295,26 @@ class PoE1Widget(QWidget):
         asc_row.addStretch(1)
         root.addLayout(asc_row)
 
-        self.ascendancy_result_lbl = QLabel("")
-        self.ascendancy_result_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.ascendancy_result_lbl.setStyleSheet(f"color: {TEXT}; background: transparent; font-family: '{FONT_FAMILY}'; font-size: 15px;")
-        root.addWidget(self.ascendancy_result_lbl)
+        # Class appears instantly; ascendancy fades in after it, same
+        # "primary result settles first, secondary refinement follows"
+        # pattern as WoW's class->spec reveal. Two widgets side by side
+        # rather than one combined label -- FadeLabel only owns its own
+        # fade, so the part that should appear instantly (class) has to
+        # be a separate widget from the part that should fade (ascendancy).
+        asc_result_row = QHBoxLayout()
+        asc_result_row.setSpacing(6)
+        asc_result_row.addStretch(1)
+
+        self.ascendancy_class_lbl = QLabel("")
+        self.ascendancy_class_lbl.setStyleSheet(f"color: {TEXT}; background: transparent; font-family: '{FONT_FAMILY}'; font-size: 15px;")
+        asc_result_row.addWidget(self.ascendancy_class_lbl)
+
+        self.ascendancy_lbl = FadeLabel(fade_delay_ms=400, fade_duration_ms=500)
+        self.ascendancy_lbl.setStyleSheet(f"color: {ACCENT}; background: transparent; font-family: '{FONT_FAMILY}'; font-size: 15px;")
+        asc_result_row.addWidget(self.ascendancy_lbl)
+
+        asc_result_row.addStretch(1)
+        root.addLayout(asc_result_row)
 
         self.warning_lbl = QLabel("")
         self.warning_lbl.setWordWrap(True)
@@ -370,7 +382,8 @@ class PoE1Widget(QWidget):
         PoE2 works around the same way), whereas setEnabled is unaffected
         by that timing issue."""
         enabled = self.ascendancy_roll_cb.isChecked()
-        self.ascendancy_result_lbl.setEnabled(enabled)
+        self.ascendancy_class_lbl.setEnabled(enabled)
+        self.ascendancy_lbl.setEnabled(enabled)
         self.lock_class.setEnabled(enabled)
         self.lock_ascendancy.setEnabled(enabled)
 
@@ -429,10 +442,11 @@ class PoE1Widget(QWidget):
         asc_result = saved.get("ascendancy_result")
         if asc_result and "error" not in asc_result:
             self.last_ascendancy_result = asc_result
-            asc_text = asc_result["class"]
+            self.ascendancy_class_lbl.setText(asc_result["class"])
             if asc_result.get("ascendancy"):
-                asc_text += f"  →  {asc_result['ascendancy']}"
-            self.ascendancy_result_lbl.setText(asc_text)
+                self.ascendancy_lbl.set_static(f"→ {asc_result['ascendancy']}")
+            else:
+                self.ascendancy_lbl.set_static("")
 
     def _save_last_roll(self):
         if not self.settings.get("remember_last_roll", True):
@@ -488,7 +502,8 @@ class PoE1Widget(QWidget):
             self.last_skill_result = None
             self.last_ascendancy_result = None
             self.warning_lbl.setText("")
-            self.ascendancy_result_lbl.setText("")
+            self.ascendancy_class_lbl.setText("")
+            self.ascendancy_lbl.set_static("")
 
             skill_result = entry.get("skill_result")
             if skill_result and skill_result.get("skill"):
@@ -502,10 +517,9 @@ class PoE1Widget(QWidget):
             asc_result = entry.get("ascendancy_result")
             if asc_result and "error" not in asc_result:
                 self.last_ascendancy_result = asc_result
-                asc_text = asc_result["class"]
+                self.ascendancy_class_lbl.setText(asc_result["class"])
                 if asc_result.get("ascendancy"):
-                    asc_text += f"  →  {asc_result['ascendancy']}"
-                self.ascendancy_result_lbl.setText(asc_text)
+                    self.ascendancy_lbl.set_static(f"→ {asc_result['ascendancy']}")
 
             self._save_last_roll()
 
@@ -547,12 +561,24 @@ class PoE1Widget(QWidget):
             asc_result = roll_ascendancy(self.classes, locked_class=locked_class, locked_ascendancy=locked_asc)
             self.last_ascendancy_result = asc_result
             if "error" in asc_result:
-                self.ascendancy_result_lbl.setText(asc_result["error"])
+                self.ascendancy_class_lbl.setText(asc_result["error"])
+                self.ascendancy_lbl.set_static("")
             else:
-                asc_text = asc_result["class"]
+                # Class appears immediately -- ascendancy fades in after
+                # it, same "primary settles first, secondary refinement
+                # follows" pattern as WoW's class->spec reveal. Static
+                # (no fade) specifically when ascendancy itself was
+                # locked -- there's no "just landed" moment to fade in
+                # from then, same convention every other locked/
+                # restored result in this project follows.
+                self.ascendancy_class_lbl.setText(asc_result["class"])
                 if asc_result.get("ascendancy"):
-                    asc_text += f"  →  {asc_result['ascendancy']}"
-                self.ascendancy_result_lbl.setText(asc_text)
+                    if locked_asc:
+                        self.ascendancy_lbl.set_static(f"→ {asc_result['ascendancy']}")
+                    else:
+                        self.ascendancy_lbl.fade_in_with_text(f"→ {asc_result['ascendancy']}")
+                else:
+                    self.ascendancy_lbl.set_static("")
                 if asc_result.get("warning"):
                     self.warning_lbl.setText(asc_result["warning"])
 
@@ -565,7 +591,8 @@ class PoE1Widget(QWidget):
         self.lock_skill.setChecked(False)
         self.lock_class.setChecked(False)
         self.lock_ascendancy.setChecked(False)
-        self.ascendancy_result_lbl.setText("")
+        self.ascendancy_class_lbl.setText("")
+        self.ascendancy_lbl.set_static("")
         self.warning_lbl.setText("")
         self.slot_machine.start_idle(self._idle_pool_entries)
         save_last_roll(self.config_dir / "last_roll.yaml", None)
@@ -582,6 +609,18 @@ class PoE1Widget(QWidget):
         if result is not None:
             self.classes = result
             save_classes(self.config_dir / "classes.yaml", self.classes)
+
+    def _open_manage_config(self):
+        """One entry point replacing the old three separate buttons --
+        same consolidation WoW/Dota/FO4/Last Epoch's own tool rows
+        already got. The existing _manage_skills/_manage_classes/
+        _open_config_folder methods are unchanged; this just presents
+        them differently."""
+        open_manage_menu(self, "Manage Config", [
+            ("Skills...", self._manage_skills),
+            ("Classes...", self._manage_classes),
+            ("Open Config Folder", self._open_config_folder),
+        ])
 
     def _persist_settings(self, *_args):
         self.settings = {

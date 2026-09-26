@@ -46,6 +46,7 @@ from ui.version_badge import VersionBadge
 from ui.config_folder import open_config_folder
 from ui.last_roll import load_last_roll, save_last_roll
 from ui.roll_history import append_roll_history, load_roll_history, open_roll_history_dialog
+from ui.manage_menu import open_manage_menu
 from ui.background_widget import BackgroundWidget
 from ui.assets import find_module_background
 from ui.slot_machine import SlotMachine
@@ -198,17 +199,9 @@ class TorchlightInfiniteWidget(QWidget):
 
         tools.addStretch(1)
 
-        manage_skills_btn = _tool_button("Manage Skills")
-        manage_skills_btn.clicked.connect(self._manage_skills)
-        tools.addWidget(manage_skills_btn)
-
-        manage_heroes_btn = _tool_button("Manage Heroes")
-        manage_heroes_btn.clicked.connect(self._manage_heroes)
-        tools.addWidget(manage_heroes_btn)
-
-        open_folder_btn = _tool_button("Open Config Folder")
-        open_folder_btn.clicked.connect(self._open_config_folder)
-        tools.addWidget(open_folder_btn)
+        manage_btn = _tool_button("Manage Config")
+        manage_btn.clicked.connect(self._open_manage_config)
+        tools.addWidget(manage_btn)
 
         root.addLayout(tools)
         root.addWidget(_divider())
@@ -231,7 +224,7 @@ class TorchlightInfiniteWidget(QWidget):
         skill_label.setStyleSheet(f"color: {ACCENT}; background: transparent; font-family: '{FONT_FAMILY}'; font-size: 10px; letter-spacing: 2px;")
         panel_layout.addWidget(skill_label)
 
-        self.skill_slot = SlotMachine(text_color=TEXT, dim_color=ACCENT_DIM, font_family=FONT_FAMILY, compact=True)
+        self.skill_slot = SlotMachine(text_color=TEXT, dim_color=ACCENT_DIM, font_family=FONT_FAMILY, compact=True, show_lock=True)
         self.skill_slot.finished.connect(self._on_skill_landed)
         panel_layout.addWidget(self.skill_slot)
 
@@ -246,7 +239,7 @@ class TorchlightInfiniteWidget(QWidget):
         self.hero_caption.setStyleSheet(f"color: {ACCENT}; background: transparent; font-family: '{FONT_FAMILY}'; font-size: 10px; letter-spacing: 2px;")
         panel_layout.addWidget(self.hero_caption)
 
-        self.hero_slot = SlotMachine(text_color=TEXT, dim_color=ACCENT_DIM, font_family=FONT_FAMILY, compact=True)
+        self.hero_slot = SlotMachine(text_color=TEXT, dim_color=ACCENT_DIM, font_family=FONT_FAMILY, compact=True, show_lock=True)
         panel_layout.addWidget(self.hero_slot)
 
         self.trait_caption = QLabel("TRAIT")
@@ -263,39 +256,6 @@ class TorchlightInfiniteWidget(QWidget):
 
         panel_layout.addStretch(1)
         root.addWidget(panel, stretch=1)
-
-        # Lock row
-        locks = QHBoxLayout()
-        locks.setSpacing(16)
-        lock_label = QLabel("LOCK:")
-        lock_label.setStyleSheet(f"""
-            color: {ACCENT_DIM}; background-color: {hex_to_rgba(BG, 230)};
-            border: 1px solid {ACCENT_DIM}; border-radius: 2px; padding: 2px 8px;
-            font-family: '{FONT_FAMILY}'; font-size: 11px;
-        """)
-        locks.addWidget(lock_label)
-
-        self.lock_skill = QCheckBox("Skill")
-        self.lock_hero_trait = QCheckBox("Hero Trait")
-        for cb in (self.lock_skill, self.lock_hero_trait):
-            cb.setStyleSheet(f"""
-                QCheckBox {{
-                    color: {ACCENT_DIM}; background-color: {hex_to_rgba(BG, 230)};
-                    border: 1px solid {ACCENT_DIM}; border-radius: 2px; padding: 2px 8px;
-                    font-family: '{FONT_FAMILY}'; font-size: 11px;
-                }}
-                QCheckBox::indicator {{
-                    width: 14px; height: 14px;
-                    border: 1px solid {ACCENT}; border-radius: 2px;
-                    background: transparent;
-                }}
-                QCheckBox::indicator:checked {{
-                    background-color: {ACCENT}; border: 1px solid {ACCENT};
-                }}
-            """)
-            locks.addWidget(cb)
-        locks.addStretch(1)
-        root.addLayout(locks)
 
         # Footer
         footer = QHBoxLayout()
@@ -331,7 +291,6 @@ class TorchlightInfiniteWidget(QWidget):
         self.hero_slot.setEnabled(enabled)
         self.trait_caption.setEnabled(enabled)
         self.trait_slot.setEnabled(enabled)
-        self.lock_hero_trait.setEnabled(enabled)
 
     # ── Actions ──────────────────────────────────────────────────────
 
@@ -449,7 +408,7 @@ class TorchlightInfiniteWidget(QWidget):
         self.exclude_btn.setEnabled(True)
 
     def _do_roll(self):
-        locked_skill = self.last_skill_result.get("skill") if (self.lock_skill.isChecked() and self.last_skill_result) else None
+        locked_skill = self.last_skill_result.get("skill") if (self.skill_slot.is_locked() and self.last_skill_result) else None
         skill_result = roll_skill(self.skills, locked_skill=locked_skill)
         self.last_skill_result = skill_result
 
@@ -470,7 +429,7 @@ class TorchlightInfiniteWidget(QWidget):
 
         if self.hero_trait_roll_cb.isChecked():
             was_hero_trait_locked = bool(
-                self.lock_hero_trait.isChecked() and self.last_hero_trait_result
+                self.hero_slot.is_locked() and self.last_hero_trait_result
             )
             locked_hero = self.last_hero_trait_result.get("hero") if was_hero_trait_locked else None
             locked_trait = self.last_hero_trait_result.get("trait") if was_hero_trait_locked else None
@@ -532,8 +491,8 @@ class TorchlightInfiniteWidget(QWidget):
     def _clear(self):
         self.last_skill_result = None
         self.last_hero_trait_result = None
-        self.lock_skill.setChecked(False)
-        self.lock_hero_trait.setChecked(False)
+        self.skill_slot.set_locked(False)
+        self.hero_slot.set_locked(False)
         self.skill_slot.start_idle(self._all_skill_names())
         self.hero_slot.start_idle(self._all_hero_names())
         self.trait_slot.start_idle(self._all_trait_names())
@@ -559,6 +518,18 @@ class TorchlightInfiniteWidget(QWidget):
                 self.hero_slot.start_idle(self._all_hero_names())
             if self.trait_slot._mode == "idle":
                 self.trait_slot.start_idle(self._all_trait_names())
+
+    def _open_manage_config(self):
+        """One entry point replacing the old three separate buttons --
+        same consolidation every other module's tool row has already
+        gotten tonight. The existing _manage_skills/_manage_heroes/
+        _open_config_folder methods are unchanged; this just presents
+        them differently."""
+        open_manage_menu(self, "Manage Config", [
+            ("Skills...", self._manage_skills),
+            ("Heroes...", self._manage_heroes),
+            ("Open Config Folder", self._open_config_folder),
+        ])
 
     def _persist_settings(self, *_args):
         self.settings = {

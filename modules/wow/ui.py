@@ -68,9 +68,12 @@ from PySide6.QtGui import QPainter, QPen, QColor
 
 from modules.wow.roller import (
     discover_rulesets, load_ruleset, save_ruleset, roll, roll_professions, race_factions,
+    load_roll_options, save_roll_options,
 )
 from modules.wow.editor import open_classes_editor, open_professions_editor
-from ui.slot_machine import SlotMachine, LockToggle
+from ui.options_dialog import open_options_dialog
+from ui.slot_machine import SlotMachine
+from ui.fade_label import FadeLabel
 from ui.version_badge import VersionBadge
 from ui.config_folder import open_config_folder
 from ui.background_widget import BackgroundWidget
@@ -177,127 +180,6 @@ class CrestPanel(QWidget):
             painter.drawLine(corner, b)
 
 
-class FadeLabel(QWidget):
-    """A label that fades in from fully transparent to fully opaque
-    over a short duration, rather than just appearing -- used
-    specifically for the spec reveal, since a spin/land animation
-    (SlotMachine) would be the wrong register for something meant to
-    read as a quiet, secondary refinement of the class choice sitting
-    just beneath it, not a competing "third roll" fighting for the
-    same attention as class/race.
-
-    Optional lock checkbox (show_lock=True) -- spec doesn't use
-    SlotMachine, but it's still an independently lockable result like
-    every other one in this module, so it gets the same lock mechanism.
-    Floating overlay, not a layout sibling: the inner label always
-    fills this widget's FULL width regardless of show_lock, so its
-    text is always centered on the true center of the row. A
-    [label][lock] side-by-side layout (an earlier version of this)
-    can't achieve that -- the lock only eats space from the right, so
-    the label's own centered point drifts left of the row's true
-    center by half the lock's footprint. The checkbox is positioned
-    manually in resizeEvent instead, same approach SlotMachine's own
-    lock checkbox now uses.
-
-    A QWidget wrapping an inner QLabel, not a QLabel directly -- the
-    checkbox needs a widget to overlay ON TOP of. setAlignment/
-    setStyleSheet forward to that inner label, so this class's own call
-    sites (which style the visible text) work unchanged.
-
-    fade_duration_ms: how long the fade-in itself takes, defaults to
-    500ms (unchanged from before this was a parameter).
-
-    fade_delay_ms: how long to wait BEFORE the fade-in starts, separate
-    from how long the fade itself takes -- defaults to 0 (no delay,
-    unchanged prior behavior). Implemented via a real QTimer instance
-    (not the static QTimer.singleShot helper) specifically so a pending
-    delayed start can be CANCELLED if set_static() or a fresh
-    fade_in_with_text() call comes in before it fires -- otherwise a
-    stale delayed fade could still go off later and visually stomp on
-    whatever's been shown in the meantime."""
-
-    lock_toggled = Signal(bool)
-
-    def __init__(self, parent=None, show_lock: bool = False, fade_duration_ms: int = 500, fade_delay_ms: int = 2250):
-        super().__init__(parent)
-        super().setStyleSheet("background: transparent;")
-
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-
-        self._label = QLabel("")
-        layout.addWidget(self._label)
-
-        self._effect = QGraphicsOpacityEffect(self._label)
-        self._effect.setOpacity(1.0)
-        self._label.setGraphicsEffect(self._effect)
-        self._animation = QPropertyAnimation(self._effect, b"opacity", self)
-        self._animation.setDuration(fade_duration_ms)
-        self._animation.setStartValue(0.0)
-        self._animation.setEndValue(1.0)
-
-        self._fade_delay_ms = fade_delay_ms
-        self._delay_timer = QTimer(self)
-        self._delay_timer.setSingleShot(True)
-        self._delay_timer.timeout.connect(self._animation.start)
-
-        self.lock_checkbox = None
-        if show_lock:
-            # Same LockToggle as SlotMachine's own lock -- GOLD (not
-            # GOLD_DIM), matching that file's choice of the "prominent"
-            # color over the dim one, since LockToggle's own
-            # unlocked_opacity already handles being quiet before it's
-            # checked, rather than needing a separately dimmer color.
-            self.lock_checkbox = LockToggle(color=GOLD, size=14, parent=self)
-            self.lock_checkbox.setToolTip("Lock this result so it stays the same on the next roll")
-            self.lock_checkbox.toggled.connect(self.lock_toggled.emit)
-            self._position_lock_checkbox()
-
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        self._position_lock_checkbox()
-
-    def _position_lock_checkbox(self):
-        if self.lock_checkbox is None:
-            return
-        margin = 2
-        x = self.width() - self.lock_checkbox.width() - margin
-        y = (self.height() - self.lock_checkbox.height()) // 2
-        self.lock_checkbox.move(max(0, x), max(0, y))
-
-    def setAlignment(self, alignment):
-        self._label.setAlignment(alignment)
-
-    def setStyleSheet(self, style: str):
-        self._label.setStyleSheet(style)
-
-    def is_locked(self) -> bool:
-        return bool(self.lock_checkbox and self.lock_checkbox.isChecked())
-
-    def set_locked(self, locked: bool):
-        if self.lock_checkbox:
-            self.lock_checkbox.setChecked(locked)
-
-    def fade_in_with_text(self, text: str):
-        self._label.setText(text)
-        self._delay_timer.stop()  # cancel any earlier pending delayed start
-        self._animation.stop()
-        self._effect.setOpacity(0.0)
-        if self._fade_delay_ms > 0:
-            self._delay_timer.start(self._fade_delay_ms)
-        else:
-            self._animation.start()
-
-    def set_static(self, text: str):
-        """Sets text with no animation -- used for locked/restored
-        results, where there's no "just landed" moment to fade in
-        from."""
-        self._delay_timer.stop()  # cancel any pending delayed fade-in too
-        self._animation.stop()
-        self._label.setText(text)
-        self._effect.setOpacity(1.0)
-
-
 class WowWidget(QWidget):
     def __init__(self, config_dir: Path, assets_dir: Path = None, parent=None):
         super().__init__(parent)
@@ -323,7 +205,9 @@ class WowWidget(QWidget):
 
         self.last_result = None
         self.last_profession_result = None
+        self._profession_reveal_pending = None
         self._reveal_queue = []
+        self.roll_options = load_roll_options(self.config_dir)
 
         self._build_ui()
         self._restore_last_roll()
@@ -428,6 +312,10 @@ class WowWidget(QWidget):
         manage_btn.clicked.connect(self._open_manage_config)
         tools.addWidget(manage_btn)
 
+        options_btn = _tool_button("Options")
+        options_btn.clicked.connect(self._open_roll_options)
+        tools.addWidget(options_btn)
+
         root.addLayout(tools)
 
         # Faction filter -- restricts the ELIGIBLE RACE pool for
@@ -482,35 +370,47 @@ class WowWidget(QWidget):
         # sections -- class-group, race, professions). Spec is a sub-
         # detail of the class result, not its own independent section,
         # so it should read as visually closer to class than the gap
-        # to race below it.
+        # to race below it. Spec sits ABOVE the class result (not
+        # below, as an earlier version had it) -- purely a layout
+        # ordering choice, doesn't affect when it actually reveals
+        # (still fades in once class lands, or immediately if class is
+        # locked, same as before).
         class_group = QVBoxLayout()
         class_group.setContentsMargins(0, 0, 0, 0)
-        class_group.setSpacing(2)
+        class_group.setSpacing(0)
 
-        self.class_slot = SlotMachine(text_color=TEXT, dim_color=GOLD_DIM, font_family=FONT_FAMILY, compact=True, show_lock=True)
+        # Still smaller than the class result itself, but bright gold
+        # (not the dim variant) and dash-wrapped at display time (see
+        # _reveal_spec) -- an earlier "quiet refinement" framing here
+        # made it genuinely easy to miss entirely, which defeats the
+        # point of rolling it at all.
+        self.spec_label = FadeLabel(show_lock=False, fade_delay_ms=2000, fade_duration_ms=1000)
+        self.spec_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.spec_label.setStyleSheet(f"color: {GOLD}; background: transparent; font-family: '{FONT_FAMILY}'; font-size: 18px; font-style: italic; letter-spacing: 1px;")
+        # Connected ONCE here, not per-roll -- see _reveal_spec's own
+        # comment for why a fresh connect/disconnect per call would
+        # risk a stale connection firing twice if a second roll started
+        # before the first spec fade finished.
+        self.spec_label.fade_finished.connect(self._reveal_professions)
+        class_group.addWidget(self.spec_label)
+
+        self.class_slot = SlotMachine(text_color=TEXT, dim_color=GOLD_DIM, font_family=FONT_FAMILY, compact=True, show_lock=True, min_height=0)
         self.class_slot.finished.connect(self._on_class_landed)
         class_group.addWidget(self.class_slot)
 
-        # Sits close under the class, smaller and dimmer -- a quiet
-        # refinement of the class choice, not a competing result.
-        self.spec_label = FadeLabel(show_lock=False)
-        self.spec_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.spec_label.setStyleSheet(f"color: {GOLD_DIM}; background: transparent; font-family: '{FONT_FAMILY}'; font-size: 15px; font-style: italic;")
-        class_group.addWidget(self.spec_label)
-
         panel.layout.addLayout(class_group)
 
-        race_label = QLabel("RACE")
-        race_label.setStyleSheet(f"color: {GOLD}; background: transparent; font-family: '{FONT_FAMILY}'; font-size: 10px; letter-spacing: 2px;")
-        panel.layout.addWidget(race_label)
+        self.race_label = QLabel("RACE")
+        self.race_label.setStyleSheet(f"color: {GOLD}; background: transparent; font-family: '{FONT_FAMILY}'; font-size: 10px; letter-spacing: 2px;")
+        panel.layout.addWidget(self.race_label)
 
         self.race_slot = SlotMachine(text_color=TEXT, dim_color=GOLD_DIM, font_family=FONT_FAMILY, compact=True, show_lock=True)
         self.race_slot.finished.connect(self._on_race_landed)
         panel.layout.addWidget(self.race_slot)
 
-        profession_label = QLabel("PROFESSIONS")
-        profession_label.setStyleSheet(f"color: {GOLD}; background: transparent; font-family: '{FONT_FAMILY}'; font-size: 10px; letter-spacing: 2px;")
-        panel.layout.addWidget(profession_label)
+        self.profession_label = QLabel("PROFESSIONS")
+        self.profession_label.setStyleSheet(f"color: {GOLD}; background: transparent; font-family: '{FONT_FAMILY}'; font-size: 10px; letter-spacing: 2px;")
+        panel.layout.addWidget(self.profession_label)
 
         profession_row = QHBoxLayout()
         profession_row.setSpacing(10)
@@ -549,7 +449,68 @@ class WowWidget(QWidget):
 
         root.addLayout(footer)
 
+        self._apply_roll_options_visibility()
         self._start_idle()
+
+    def _apply_roll_options_visibility(self):
+        """Applies self.roll_options to which sections are shown at
+        all -- called once here at construction, and again from
+        _open_roll_options whenever the dialog is saved. Race and
+        profession disappear ENTIRELY when off (caption label + the
+        slot(s) themselves), not just a static "—" placeholder -- an
+        idle-spinning or permanently-empty reel for something you've
+        explicitly said not to roll would be confusing clutter, not a
+        helpful placeholder. Spec has no separate caption label of its
+        own (see _build_ui, it sits right above class with no heading),
+        so hiding the label itself is only relevant for race/
+        profession, but spec_label's own visibility is still toggled
+        for consistency -- otherwise a hidden-content blank line would
+        sit there when spec is off, rather than the section actually
+        collapsing away like the other two do."""
+        self.spec_label.setVisible(self.roll_options["roll_spec"])
+        self.race_label.setVisible(self.roll_options["roll_race"])
+        self.race_slot.setVisible(self.roll_options["roll_race"])
+        self.profession_label.setVisible(self.roll_options["roll_profession"])
+        self.profession_a_slot.setVisible(self.roll_options["roll_profession"])
+        self.profession_b_slot.setVisible(self.roll_options["roll_profession"])
+
+    def _open_roll_options(self):
+        updated = open_options_dialog(
+            self,
+            title="Roll Options",
+            options=[
+                ("roll_spec", "Roll Spec"),
+                ("roll_race", "Roll Race"),
+                ("roll_profession", "Roll Professions"),
+            ],
+            current_values=self.roll_options,
+            hint="Class is always rolled. Choose what else to include:",
+        )
+        if updated is None:
+            return
+        previous = self.roll_options
+        self.roll_options = updated
+        save_roll_options(
+            self.config_dir,
+            roll_spec=updated["roll_spec"],
+            roll_race=updated["roll_race"],
+            roll_profession=updated["roll_profession"],
+        )
+        self._apply_roll_options_visibility()
+
+        # A slot switched back ON here (off -> on) was hidden and not
+        # idling the whole time it was off, so it needs a fresh
+        # start_idle() to look alive rather than sitting on whatever
+        # static leftover it last showed before being disabled. A slot
+        # that was ALREADY on is left completely untouched -- it keeps
+        # showing whatever it currently has (locked, freshly landed, or
+        # mid-idle), since blindly re-idling everything here would wipe
+        # out an in-progress or already-landed roll for no reason.
+        if updated["roll_race"] and not previous["roll_race"]:
+            self.race_slot.start_idle(self._all_race_entries() or ["—"])
+        if updated["roll_profession"] and not previous["roll_profession"]:
+            self.profession_a_slot.start_idle(self._all_profession_names() or ["—"])
+            self.profession_b_slot.start_idle(self._all_profession_names() or ["—"])
 
     # ── Pools ────────────────────────────────────────────────────────
 
@@ -629,10 +590,12 @@ class WowWidget(QWidget):
 
     def _start_idle(self):
         self.class_slot.start_idle(self._all_class_names() or ["—"])
-        self.race_slot.start_idle(self._all_race_entries() or ["—"])
         self.spec_label.set_static("")
-        self.profession_a_slot.start_idle(self._all_profession_names() or ["—"])
-        self.profession_b_slot.start_idle(self._all_profession_names() or ["—"])
+        if self.roll_options["roll_race"]:
+            self.race_slot.start_idle(self._all_race_entries() or ["—"])
+        if self.roll_options["roll_profession"]:
+            self.profession_a_slot.start_idle(self._all_profession_names() or ["—"])
+            self.profession_b_slot.start_idle(self._all_profession_names() or ["—"])
 
     # ── Ruleset switching ────────────────────────────────────────────
 
@@ -750,6 +713,8 @@ class WowWidget(QWidget):
         self.warning_lbl.setText(result.get("warning") or "")
 
     def _show_static_professions(self, profession_result: dict):
+        self.profession_a_slot.setVisible(True)
+        self.profession_b_slot.setVisible(True)
         if profession_result and "error" not in profession_result:
             prof_a, prof_b = profession_result["professions"]
             self.profession_a_slot.set_static(prof_a)
@@ -766,15 +731,84 @@ class WowWidget(QWidget):
         the race spin. animate=False for the locked/restored case
         (there's no "just landed" moment to fade in from, so it just
         appears, matching how every other locked/restored result in
-        this module shows up without animation)."""
+        this module shows up without animation).
+
+        Professions become visible once spec's OWN reveal has settled
+        -- for the "no spec" and "static" cases here, that's immediate,
+        so _reveal_professions() is called directly. For the animated
+        fade case, spec_label.fade_finished (connected once, in
+        _build_ui, not per-call) calls it once that fade actually
+        completes -- not connected fresh here each time, which would
+        risk a stale connection firing twice if a second roll started
+        before the first fade finished."""
         spec = result.get("spec")
         if not spec:
             self.spec_label.set_static("")
+            self._reveal_professions()
             return
+        # Dashes wrapped on at DISPLAY time only, not stored -- the
+        # underlying result["spec"] and anything downstream of it
+        # (history entries, the saved last-roll file) stay the plain
+        # "Holy", not "— Holy —"; only what actually gets shown here
+        # picks up the decoration.
+        display_text = f"— {spec} —"
         if animate:
-            self.spec_label.fade_in_with_text(spec)
+            self.spec_label.fade_in_with_text(display_text)
         else:
-            self.spec_label.set_static(spec)
+            self.spec_label.set_static(display_text)
+            self._reveal_professions()
+
+    def _reveal_professions(self):
+        """Makes professions visible and performs their actual
+        spin()/set_static() call for the first time -- both were
+        deliberately deferred in _do_roll (see that method's own
+        comment) until spec's own reveal has fully settled, so
+        profession is guaranteed to be freshly animating the instant
+        it's shown, never a stale value that finished spinning while
+        still hidden. Safe to call with nothing pending (e.g. a stray
+        signal after Clear reset things) -- just a no-op then.
+
+        Also a no-op, deliberately, when roll_profession is off --
+        _do_roll never sets anything pending in that case, but without
+        this early return the unconditional fade_in() calls below would
+        still fade the (empty) slots into view for no reason, which is
+        exactly the "shows something for a thing you said not to roll"
+        clutter this option exists to avoid.
+
+        fade_in() rather than setVisible(True) here specifically --
+        this is the one moment professions actually get revealed as
+        part of a deliberately sequenced roll, so popping in instantly
+        while already mid-spin read as jarring next to spec's own
+        quiet fade. _clear() and the restore paths keep the plain
+        instant setVisible(True) -- those are "snap to this state now"
+        actions, not a sequenced reveal moment worth animating."""
+        if not self.roll_options["roll_profession"]:
+            return
+
+        self.profession_a_slot.fade_in(duration_ms=400)
+        self.profession_b_slot.fade_in(duration_ms=400)
+
+        if self._profession_reveal_pending is None:
+            return
+        was_a_locked, was_b_locked = self._profession_reveal_pending
+        self._profession_reveal_pending = None
+
+        result = self.last_profession_result
+        if not result or "error" in result:
+            self.profession_a_slot.set_static("—")
+            self.profession_b_slot.set_static("—")
+            return
+
+        prof_a, prof_b = result["professions"]
+        pool = self._all_profession_names() or ["—"]
+        if was_a_locked:
+            self.profession_a_slot.set_static(prof_a)
+        else:
+            self.profession_a_slot.spin(pool, prof_a, duration_ms=2000)
+        if was_b_locked:
+            self.profession_b_slot.set_static(prof_b)
+        else:
+            self.profession_b_slot.spin(pool, prof_b, duration_ms=2000)
 
     def _do_roll(self):
         was_class_locked = bool(self.class_slot.is_locked() and self.last_result and self.last_result.get("class"))
@@ -783,60 +817,59 @@ class WowWidget(QWidget):
         locked_class = self.last_result.get("class") if was_class_locked else None
         locked_race = self.last_result.get("race") if was_race_locked else None
 
-        # spec is never independently locked -- it's rolled fresh
-        # alongside whatever class comes up, locked or not, same
-        # reasoning as every other class-dependent value in this
-        # module: locking it separately from class would be a
-        # confusing state (a locked spec that doesn't even exist on
-        # whatever class gets rolled next).
         result = roll(
             self.classes,
             faction_filter=self._current_faction_filter(),
             locked_class=locked_class,
             locked_race=locked_race,
+            roll_spec=self.roll_options["roll_spec"],
+            roll_race=self.roll_options["roll_race"],
         )
         self.last_result = result
 
-        # Professions: entirely independent of class/race/spec, so this
-        # rolls and starts spinning regardless of what happened above
-        # -- same "fires on the same Roll click, no ordering
-        # dependency" relationship PoE1/PoE2's skill + independent
-        # ascendancy roll has.
-        prev_professions = self.last_profession_result.get("professions") if (
-            self.last_profession_result and "error" not in self.last_profession_result
-        ) else None
-        was_profession_a_locked = bool(self.profession_a_slot.is_locked() and prev_professions)
-        was_profession_b_locked = bool(self.profession_b_slot.is_locked() and prev_professions)
-        locked_profession_a = prev_professions[0] if was_profession_a_locked else None
-        locked_profession_b = prev_professions[1] if was_profession_b_locked else None
+        if self.roll_options["roll_profession"]:
+            # Professions: entirely independent of class/race/spec for
+            # WHEN they're determined (rolled right here, same as
+            # always), but their own visible reveal is deliberately
+            # held back until spec's own reveal has fully settled --
+            # competing for attention with class/spec's own reveal was
+            # the actual complaint. Hidden now, made visible and
+            # actually spun/shown in _reveal_professions() once that
+            # happens.
+            prev_professions = self.last_profession_result.get("professions") if (
+                self.last_profession_result and "error" not in self.last_profession_result
+            ) else None
+            was_profession_a_locked = bool(self.profession_a_slot.is_locked() and prev_professions)
+            was_profession_b_locked = bool(self.profession_b_slot.is_locked() and prev_professions)
+            locked_profession_a = prev_professions[0] if was_profession_a_locked else None
+            locked_profession_b = prev_professions[1] if was_profession_b_locked else None
 
-        profession_result = roll_professions(
-            self.professions,
-            locked_profession_a=locked_profession_a,
-            locked_profession_b=locked_profession_b,
-        )
-        self.last_profession_result = profession_result
+            profession_result = roll_professions(
+                self.professions,
+                locked_profession_a=locked_profession_a,
+                locked_profession_b=locked_profession_b,
+            )
+            self.last_profession_result = profession_result
 
-        if "error" in profession_result:
-            self.profession_a_slot.set_static("—")
-            self.profession_b_slot.set_static("—")
+            self.profession_a_slot.setVisible(False)
+            self.profession_b_slot.setVisible(False)
+            self._profession_reveal_pending = (was_profession_a_locked, was_profession_b_locked)
         else:
-            prof_a, prof_b = profession_result["professions"]
-            pool = self._all_profession_names() or ["—"]
-            if was_profession_a_locked:
-                self.profession_a_slot.set_static(prof_a)
-            else:
-                self.profession_a_slot.spin(pool, prof_a, duration_ms=1200)
-            if was_profession_b_locked:
-                self.profession_b_slot.set_static(prof_b)
-            else:
-                self.profession_b_slot.spin(pool, prof_b, duration_ms=1200)
+            # Off entirely -- nothing to roll, nothing pending to
+            # reveal, widgets stay hidden (_apply_roll_options_
+            # visibility already did that). Clears any stale value
+            # from before the toggle was switched off, so history and
+            # restore don't keep showing a profession result that
+            # isn't actually part of what gets rolled anymore.
+            self.last_profession_result = None
+            self._profession_reveal_pending = None
 
         if "error" in result:
             self.class_slot.set_static("—")
             self.race_slot.set_static("—")
             self.spec_label.set_static("")
             self.warning_lbl.setText(result["error"])
+            self._reveal_professions()
             self._save_last_roll()
             self._record_roll_history()
             return
@@ -929,11 +962,14 @@ class WowWidget(QWidget):
             # like the reel freezing before a sudden visible catch-
             # up right at the end. Confirmed by computing the full
             # tick-by-tick schedule, not just guessing again.
-            self.race_slot.spin(pool, result["race"], duration_ms=1000, fizzle_ticks=1, fizzle_max_interval=280, base_interval=90)
+            self.race_slot.spin(pool, result["race"], duration_ms=1200, fizzle_ticks=0, fizzle_max_interval=0, base_interval=90)
 
     def _clear(self):
         self.last_result = None
         self.last_profession_result = None
+        self._profession_reveal_pending = None
+        self.profession_a_slot.setVisible(True)
+        self.profession_b_slot.setVisible(True)
         self.class_slot.set_locked(False)
         self.race_slot.set_locked(False)
         self.profession_a_slot.set_locked(False)

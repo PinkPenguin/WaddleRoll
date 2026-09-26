@@ -25,8 +25,8 @@ class Module(GameModule):
 
     # Unmeasured placeholder -- needs a real sizeHint() measurement once
     # this is running with real data.
-    default_size = (480, 620)
-    min_size = (480, 620)
+    default_size = (480, 600)
+    min_size = (480, 600)
 
     def get_widget(self, parent=None):
         return Dota2Widget(config_dir=CONFIG_DIR, assets_dir=ASSETS_DIR, parent=parent)

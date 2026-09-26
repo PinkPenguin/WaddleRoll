@@ -23,8 +23,8 @@ class Module(GameModule):
     accent_color = "#c9a227"       # keep in sync with GOLD in ui.py
     icon = "💎"
 
-    default_size = (550, 700)
-    min_size = (550, 700)
+    default_size = (550, 710)
+    min_size = (550, 710)
 
     def get_widget(self, parent=None):
         return PoE2Widget(config_dir=CONFIG_DIR, assets_dir=ASSETS_DIR, parent=parent)

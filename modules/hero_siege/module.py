@@ -22,8 +22,8 @@ class Module(GameModule):
     accent_color = "#8f1616"       # keep in sync with BLOOD in ui.py
     icon = "⚔"
 
-    default_size = (550, 610)
-    min_size = (550, 610)
+    default_size = (550, 625)
+    min_size = (550, 625)
 
     def get_widget(self, parent=None):
         return HeroSiegeWidget(config_dir=CONFIG_DIR, assets_dir=ASSETS_DIR, parent=parent)

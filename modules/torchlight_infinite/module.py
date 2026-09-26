@@ -26,8 +26,8 @@ class Module(GameModule):
     # Unmeasured placeholder -- needs a real sizeHint() measurement once
     # this is running with real data, same gap every new module starts
     # with (see the measure-script approach used for PoE2/PoE1).
-    default_size = (630, 650)
-    min_size = (630, 650)
+    default_size = (660, 750)
+    min_size = (660, 750)
 
     def get_widget(self, parent=None):
         return TorchlightInfiniteWidget(config_dir=CONFIG_DIR, assets_dir=ASSETS_DIR, parent=parent)

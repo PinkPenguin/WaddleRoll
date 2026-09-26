@@ -29,7 +29,7 @@ from pathlib import Path
 from urllib.parse import quote_plus
 
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QCheckBox, QFrame,
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QFrame,
 )
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
@@ -45,6 +45,7 @@ from ui.version_badge import VersionBadge
 from ui.config_folder import open_config_folder
 from ui.last_roll import load_last_roll, save_last_roll
 from ui.roll_history import append_roll_history, load_roll_history, open_roll_history_dialog
+from ui.manage_menu import open_manage_menu
 from ui.background_widget import BackgroundWidget
 from ui.assets import find_module_background
 from ui.colors import hex_to_rgba
@@ -61,20 +62,6 @@ FONT_FAMILY = "Calibri"
 
 # Same MediaWiki-style search pattern as PoE's wikis
 WIKI_SEARCH_URL = "https://liquipedia.net/dota2/index.php?search=%s"
-
-
-def _checkbox_qss(text_color: str) -> str:
-    return f"""
-        QCheckBox {{ color: {text_color}; background: transparent; font-family: '{FONT_FAMILY}'; font-size: 11px; }}
-        QCheckBox::indicator {{
-            width: 14px; height: 14px;
-            border: 1px solid {ACCENT}; border-radius: 2px;
-            background: transparent;
-        }}
-        QCheckBox::indicator:checked {{
-            background-color: {ACCENT}; border: 1px solid {ACCENT};
-        }}
-    """
 
 
 def _divider() -> QFrame:
@@ -204,12 +191,9 @@ class Dota2Widget(QWidget):
         tools = QHBoxLayout()
         tools.setSpacing(10)
         tools.addStretch(1)
-        manage_heroes_btn = _tool_button("Manage Heroes")
-        manage_heroes_btn.clicked.connect(self._manage_heroes)
-        tools.addWidget(manage_heroes_btn)
-        open_folder_btn = _tool_button("Open Config Folder")
-        open_folder_btn.clicked.connect(self._open_config_folder)
-        tools.addWidget(open_folder_btn)
+        manage_btn = _tool_button("Manage Config")
+        manage_btn.clicked.connect(self._open_manage_config)
+        tools.addWidget(manage_btn)
         root.addLayout(tools)
 
         root.addWidget(_divider())
@@ -245,7 +229,7 @@ class Dota2Widget(QWidget):
         slot_row_layout = QVBoxLayout(slot_row_frame)
         slot_row_layout.setContentsMargins(4, 2, 4, 2)
 
-        self.slot_machine = SlotMachine(text_color=TEXT, dim_color=ACCENT_DIM, font_family=FONT_FAMILY, compact=True)
+        self.slot_machine = SlotMachine(text_color=TEXT, dim_color=ACCENT_DIM, font_family=FONT_FAMILY, compact=True, show_lock=True)
         self.slot_machine.clicked.connect(self._open_wiki)
         self.slot_machine.finished.connect(self._on_spin_finished)
         slot_row_layout.addWidget(self.slot_machine)
@@ -269,38 +253,6 @@ class Dota2Widget(QWidget):
         root.addWidget(self.warning_lbl)
 
         root.addStretch(1)
-
-        # Lock row -- no alignment fix needed here like title/warning_lbl
-        # needed: the trailing addStretch(1) already absorbs the extra
-        # space, so these two size to their content naturally as-is.
-        locks = QHBoxLayout()
-        locks.setSpacing(16)
-        lock_label = QLabel("LOCK:")
-        lock_label.setStyleSheet(f"""
-            color: {ACCENT}; background-color: {hex_to_rgba(BG, 230)};
-            border: 1px solid {ACCENT_DIM}; border-radius: 6px; padding: 2px 8px;
-            font-family: '{FONT_FAMILY}'; font-size: 11px;
-        """)
-        locks.addWidget(lock_label)
-        self.lock_hero = QCheckBox("Hero")
-        self.lock_hero.setStyleSheet(f"""
-            QCheckBox {{
-                color: {ACCENT}; background-color: {hex_to_rgba(BG, 230)};
-                border: 1px solid {ACCENT_DIM}; border-radius: 6px; padding: 2px 8px;
-                font-family: '{FONT_FAMILY}'; font-size: 11px;
-            }}
-            QCheckBox::indicator {{
-                width: 14px; height: 14px;
-                border: 1px solid {ACCENT}; border-radius: 2px;
-                background: transparent;
-            }}
-            QCheckBox::indicator:checked {{
-                background-color: {ACCENT}; border: 1px solid {ACCENT};
-            }}
-        """)
-        locks.addWidget(self.lock_hero)
-        locks.addStretch(1)
-        root.addLayout(locks)
 
         # Footer
         footer = QHBoxLayout()
@@ -367,7 +319,7 @@ class Dota2Widget(QWidget):
         open_roll_history_dialog(self, "Roll History", history, format_entry, on_restore=restore_entry)
 
     def _do_roll(self):
-        locked_hero = self.last_hero_result.get("hero") if (self.lock_hero.isChecked() and self.last_hero_result) else None
+        locked_hero = self.last_hero_result.get("hero") if (self.slot_machine.is_locked() and self.last_hero_result) else None
         result = roll_hero(self.heroes, locked_hero=locked_hero)
         self.last_hero_result = result
 
@@ -389,7 +341,7 @@ class Dota2Widget(QWidget):
 
     def _clear(self):
         self.last_hero_result = None
-        self.lock_hero.setChecked(False)
+        self.slot_machine.set_locked(False)
         self.warning_lbl.setText("")
         self.notes_btn.setEnabled(False)
         self._start_idle()
@@ -429,3 +381,14 @@ class Dota2Widget(QWidget):
 
     def _open_config_folder(self):
         open_config_folder(self.config_dir)
+
+    def _open_manage_config(self):
+        """One entry point replacing the old two separate buttons --
+        picks which specific thing to manage from a short list instead,
+        same consolidation WoW's own tool row got. The existing
+        _manage_heroes/_open_config_folder methods are unchanged; this
+        just presents them differently."""
+        open_manage_menu(self, "Manage Config", [
+            ("Manage Heroes...", self._manage_heroes),
+            ("Open Config Folder", self._open_config_folder),
+        ])

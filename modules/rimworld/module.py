@@ -24,8 +24,8 @@ class Module(GameModule):
     accent_color = "#c97b3d"       # keep in sync with ACCENT in ui.py
     icon = "🪐"
 
-    default_size = (750, 680)
-    min_size = (750, 680)
+    default_size = (700, 800)
+    min_size = (700, 800)
 
     def get_widget(self, parent=None):
         return RimworldWidget(config_dir=CONFIG_DIR, assets_dir=ASSETS_DIR, parent=parent)

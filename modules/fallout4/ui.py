@@ -42,6 +42,7 @@ from ui.background_widget import BackgroundWidget
 from ui.assets import find_module_background
 from ui.last_roll import load_last_roll, save_last_roll
 from ui.roll_history import append_roll_history, load_roll_history, open_roll_history_dialog
+from ui.manage_menu import open_manage_menu
 from ui.colors import hex_to_rgba
 
 # ── Pip-Boy palette ──────────────────────────────────────────────────────
@@ -221,16 +222,9 @@ class FO4Widget(QWidget):
         tools = QHBoxLayout()
         tools.setSpacing(10)
         tools.addStretch(1)
-        for label, handler in [
-            ("Manage Weapon Groups", self._manage_weapon_groups),
-            ("Manage Named Weapons", self._manage_named_weapons),
-            ("Manage Perks", self._manage_perks),
-            ("Manage Weapon Tags", self._manage_weapon_tags),
-            ("Open Config Folder", self._open_config_folder),
-        ]:
-            btn = _pip_button(f"[ {label} ]", GREEN_DIM, compact=True)
-            btn.clicked.connect(handler)
-            tools.addWidget(btn)
+        manage_btn = _pip_button("[ MANAGE CONFIG ]", GREEN_DIM, compact=True)
+        manage_btn.clicked.connect(self._open_manage_config)
+        tools.addWidget(manage_btn)
         root.addLayout(tools)
 
         root.addWidget(_divider())
@@ -565,6 +559,20 @@ class FO4Widget(QWidget):
 
     def _open_config_folder(self):
         open_config_folder(self.config_dir)
+
+    def _open_manage_config(self):
+        """One entry point replacing the old row of five separate
+        buttons -- picks which specific thing to manage from a short
+        list instead, same consolidation WoW's and Dota's own tool rows
+        already got. The five existing _manage_*/open_config_folder
+        methods are unchanged; this just presents them differently."""
+        open_manage_menu(self, "Manage Config", [
+            ("Weapon Groups...", self._manage_weapon_groups),
+            ("Named Weapons...", self._manage_named_weapons),
+            ("Perks...", self._manage_perks),
+            ("Weapon Tags...", self._manage_weapon_tags),
+            ("Open Config Folder", self._open_config_folder),
+        ])
 
     def _restore_last_roll(self):
         """Bundles the three separate state pieces (special/roll/perks)

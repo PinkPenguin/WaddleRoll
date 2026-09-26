@@ -24,6 +24,7 @@ from ui.version_badge import VersionBadge
 from ui.config_folder import open_config_folder
 from ui.last_roll import load_last_roll, save_last_roll
 from ui.roll_history import append_roll_history, load_roll_history, open_roll_history_dialog
+from ui.manage_menu import open_manage_menu
 from ui.background_widget import BackgroundWidget
 from ui.assets import find_module_background
 from ui.colors import hex_to_rgba
@@ -40,24 +41,6 @@ TEXT      = "#e8d9e8"
 WARN      = "#d99a4e"
 
 FONT_FAMILY = "Georgia"
-
-
-def _checkbox_qss(text_color: str) -> str:
-    return f"""
-        QCheckBox {{
-            color: {text_color}; background-color: {hex_to_rgba(BG, 230)};
-            border: 1px solid {PINK}; border-radius: 6px; padding: 2px 8px;
-            font-family: '{FONT_FAMILY}'; font-size: 11px;
-        }}
-        QCheckBox::indicator {{
-            width: 14px; height: 14px;
-            border: 1px solid {PINK}; border-radius: 2px;
-            background: transparent;
-        }}
-        QCheckBox::indicator:checked {{
-            background-color: {PINK}; border: 1px solid {PINK};
-        }}
-    """
 
 
 def _divider() -> QFrame:
@@ -192,13 +175,9 @@ class LastEpochWidget(QWidget):
 
         tools.addStretch(1)
 
-        manage_btn = _tool_button("Manage Classes")
-        manage_btn.clicked.connect(self._manage_classes)
+        manage_btn = _tool_button("Manage Config")
+        manage_btn.clicked.connect(self._open_manage_config)
         tools.addWidget(manage_btn)
-
-        open_folder_btn = _tool_button("Open Config Folder")
-        open_folder_btn.clicked.connect(self._open_config_folder)
-        tools.addWidget(open_folder_btn)
 
         root.addLayout(tools)
         root.addWidget(_divider())
@@ -233,26 +212,6 @@ class LastEpochWidget(QWidget):
 
         panel_layout.addStretch(1)
         root.addWidget(panel, stretch=1)
-
-        # Lock row
-        locks = QHBoxLayout()
-        locks.setSpacing(16)
-        lock_label = QLabel("LOCK:")
-        lock_label.setStyleSheet(f"""
-            color: {PINK_DIM}; background-color: {hex_to_rgba(BG, 230)};
-            border: 1px solid {PINK}; border-radius: 6px; padding: 2px 8px;
-            font-family: '{FONT_FAMILY}'; font-size: 11px;
-        """)
-        locks.addWidget(lock_label)
-
-        self.lock_class = QCheckBox("Class")
-        self.lock_skill = QCheckBox("Skill")
-        self.lock_notable = QCheckBox("Notable")
-        for cb in (self.lock_class, self.lock_skill, self.lock_notable):
-            cb.setStyleSheet(_checkbox_qss(PINK_DIM))
-            locks.addWidget(cb)
-        locks.addStretch(1)
-        root.addLayout(locks)
 
         # Footer
         footer = QHBoxLayout()
@@ -298,7 +257,7 @@ class LastEpochWidget(QWidget):
 
         slot = SlotMachine(
             text_color=TEXT, dim_color=PINK_DIM, font_family=FONT_FAMILY,
-            compact=True, current_font_size=20, min_height=0,
+            compact=True, current_font_size=20, min_height=0, show_lock=True,
         )
         row_layout.addWidget(slot)
         parent_layout.addWidget(row_frame)
@@ -398,9 +357,9 @@ class LastEpochWidget(QWidget):
         self.warning_lbl.setText(result.get("warning") or "")
 
     def _do_roll(self):
-        was_class_locked = bool(self.lock_class.isChecked() and self.last_result and "class" in self.last_result)
-        was_skill_locked = bool(self.lock_skill.isChecked() and self.last_result and "skill" in self.last_result)
-        was_notable_locked = bool(self.lock_notable.isChecked() and self.last_result and "notable" in self.last_result)
+        was_class_locked = bool(self.class_slot.is_locked() and self.last_result and "class" in self.last_result)
+        was_skill_locked = bool(self.skill_slot.is_locked() and self.last_result and "skill" in self.last_result)
+        was_notable_locked = bool(self.notable_slot.is_locked() and self.last_result and "notable" in self.last_result)
 
         locked_class = self.last_result.get("class") if was_class_locked else None
         locked_skill = self.last_result.get("skill") if was_skill_locked else None
@@ -494,9 +453,9 @@ class LastEpochWidget(QWidget):
 
     def _clear(self):
         self.last_result = None
-        self.lock_class.setChecked(False)
-        self.lock_skill.setChecked(False)
-        self.lock_notable.setChecked(False)
+        self.class_slot.set_locked(False)
+        self.skill_slot.set_locked(False)
+        self.notable_slot.set_locked(False)
         pool = [c["name"] for c in self.classes if not c.get("excluded", False)]
         self.class_slot.start_idle(pool)
         self.skill_slot.start_idle(self._all_skill_names())
@@ -516,6 +475,16 @@ class LastEpochWidget(QWidget):
                 self.skill_slot.start_idle(self._all_skill_names())
             if self.notable_slot._mode == "idle":
                 self.notable_slot.start_idle(self._all_notable_names() or ["—"])
+
+    def _open_manage_config(self):
+        """One entry point replacing the old two separate buttons --
+        same consolidation WoW/Dota/FO4's own tool rows already got.
+        The existing _manage_classes/_open_config_folder methods are
+        unchanged; this just presents them differently."""
+        open_manage_menu(self, "Manage Config", [
+            ("Classes...", self._manage_classes),
+            ("Open Config Folder", self._open_config_folder),
+        ])
 
     def _persist_settings(self, *_args):
         self.settings = {

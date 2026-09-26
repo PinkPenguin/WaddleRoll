@@ -40,7 +40,7 @@ read as too many competing borders.
 from pathlib import Path
 
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QCheckBox, QFrame,
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QFrame,
     QMessageBox,
 )
 from PySide6.QtCore import Qt
@@ -53,6 +53,7 @@ from modules.pokemon.editor import open_pokemon_grid
 from ui.config_folder import open_config_folder
 from ui.last_roll import load_last_roll, save_last_roll
 from ui.roll_history import append_roll_history, load_roll_history, open_roll_history_dialog
+from ui.manage_menu import open_manage_menu
 from ui.background_widget import BackgroundWidget
 from ui.assets import find_module_background
 from ui.slot_machine import SlotMachine
@@ -74,21 +75,6 @@ WARN        = "#a9540c"   # darker/more saturated than other modules' amber -- n
 BORDER_SOFT = "#c4b8a4"   # muted neutral tan -- stepper fill/hover and the lock checkbox indicator; the panel and ROLL button are the only things with a real border/fill left
 
 FONT_FAMILY = "Tahoma"
-
-
-def _checkbox_qss(text_color: str, indicator_color: str = None) -> str:
-    indicator_color = indicator_color or ACCENT
-    return f"""
-        QCheckBox {{ color: {text_color}; background: transparent; font-family: '{FONT_FAMILY}'; font-size: 11px; }}
-        QCheckBox::indicator {{
-            width: 14px; height: 14px;
-            border: 1px solid {indicator_color}; border-radius: 2px;
-            background: transparent;
-        }}
-        QCheckBox::indicator:checked {{
-            background-color: {indicator_color}; border: 1px solid {indicator_color};
-        }}
-    """
 
 
 def _divider() -> QFrame:
@@ -271,19 +257,15 @@ class PokemonWidget(QWidget):
         self.team_size_lbl.setText(str(self.team_size))
         settings_row.addLayout(team_row)
 
-        gen_row, self.generation_lbl, _, _ = _stepper_row("Generation:", self._dec_generation, self._inc_generation)
+        gen_row, self.generation_lbl, _, _ = _stepper_row("Gen:", self._dec_generation, self._inc_generation)
         self.generation_lbl.setText(str(self.generation))
         settings_row.addLayout(gen_row)
 
         settings_row.addStretch(1)
 
-        manage_btn = _flat_button("Manage Pokémon")
-        manage_btn.clicked.connect(self._manage_pokemon)
+        manage_btn = _flat_button("Manage Config")
+        manage_btn.clicked.connect(self._open_manage_config)
         settings_row.addWidget(manage_btn)
-
-        open_folder_btn = _flat_button("Open Config Folder")
-        open_folder_btn.clicked.connect(self._open_config_folder)
-        settings_row.addWidget(open_folder_btn)
 
         root.addLayout(settings_row)
         root.addWidget(_divider())
@@ -358,14 +340,10 @@ class PokemonWidget(QWidget):
 
         slot_machine = SlotMachine(
             text_color=TEXT, dim_color=BORDER_SOFT, font_family=FONT_FAMILY,
-            compact=True, current_font_size=15, min_height= 0,
+            compact=True, current_font_size=15, min_height=0, show_lock=True,
         )
         slot_machine.finished.connect(self._make_slot_landed_handler(index))
         row_layout.addWidget(slot_machine, stretch=1)
-
-        lock_cb = QCheckBox("Lock")
-        lock_cb.setStyleSheet(_checkbox_qss(ACCENT_DIM, BORDER_SOFT))
-        row_layout.addWidget(lock_cb)
 
         exclude_btn = _flat_button("Exclude")
         exclude_btn.setEnabled(False)
@@ -377,7 +355,6 @@ class PokemonWidget(QWidget):
         return {
             "row_widget": row_widget,
             "slot_machine": slot_machine,
-            "lock_cb": lock_cb,
             "exclude_btn": exclude_btn,
             "current_name": None,
         }
@@ -483,7 +460,7 @@ class PokemonWidget(QWidget):
         team_by_index = {}
         for i in range(self.team_size):
             slot = self.slots[i]
-            if slot["lock_cb"].isChecked() and slot["current_name"]:
+            if slot["slot_machine"].is_locked() and slot["current_name"]:
                 team_by_index[i] = slot["current_name"]
         for idx, name in zip(unlocked_indices, rolled):
             team_by_index[idx] = name
@@ -514,7 +491,7 @@ class PokemonWidget(QWidget):
                 self._persist_settings()
 
             for i, slot in enumerate(self.slots):
-                slot["lock_cb"].setChecked(False)
+                slot["slot_machine"].set_locked(False)
                 if i < len(team):
                     name = team[i]
                     slot["current_name"] = name
@@ -537,7 +514,7 @@ class PokemonWidget(QWidget):
         unlocked_indices = []
         for i in range(self.team_size):
             slot = self.slots[i]
-            if slot["lock_cb"].isChecked() and slot["current_name"]:
+            if slot["slot_machine"].is_locked() and slot["current_name"]:
                 locked_names.append(slot["current_name"])
             else:
                 unlocked_indices.append(i)
@@ -619,7 +596,7 @@ class PokemonWidget(QWidget):
         for slot in self.slots:
             slot["current_name"] = None
             slot["slot_machine"].start_idle(idle_pool)
-            slot["lock_cb"].setChecked(False)
+            slot["slot_machine"].set_locked(False)
             slot["exclude_btn"].setText("Exclude")
             slot["exclude_btn"].setEnabled(False)
         self.warning_lbl.setText("")
@@ -631,6 +608,16 @@ class PokemonWidget(QWidget):
             self.pokemon = result
             save_pokemon(self.config_dir / "pokemon.yaml", self.pokemon)
             self._refresh_idle_slots()
+
+    def _open_manage_config(self):
+        """One entry point replacing the old two separate buttons --
+        same consolidation every other module's tool row has already
+        gotten tonight. The existing _manage_pokemon/_open_config_folder
+        methods are unchanged; this just presents them differently."""
+        open_manage_menu(self, "Manage Config", [
+            ("Pokémon...", self._manage_pokemon),
+            ("Open Config Folder", self._open_config_folder),
+        ])
 
     def _persist_settings(self, *_args):
         self.settings = {

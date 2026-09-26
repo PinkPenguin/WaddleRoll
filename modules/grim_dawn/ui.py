@@ -62,6 +62,15 @@ from ui.colors import hex_to_rgba
 IRON     = "#0e1210"   # cold, blue-tinged near-black -- tarnished steel in shadow
 BG_PANEL = "#181d19"
 RUST     = "#7a3420"   # deep oxidized red -- not RimWorld's warmer orange-rust
+RUST_TEXT = "#d1653d"  # same rust hue, brightened specifically for use as TEXT --
+                        # plain RUST as text on IRON measures 2.1:1 contrast, well
+                        # under WCAG AA's 4.5:1 minimum for body text (or 3:1 even
+                        # for the large title) -- genuinely hard to read, not just
+                        # a stylistic quibble. RUST itself is untouched and still
+                        # used for borders/fills (the riveted panel's stroke, the
+                        # primary button's background), where it already reads
+                        # fine -- BONE text on a RUST fill measures 4.95:1, well
+                        # clear of AA, so that combination needed no change.
 PLAGUE   = "#8a9c3a"   # sickly, diseased yellow-green -- the tension color
 BONE     = "#c9c0a8"   # aged parchment/bone, not pure white
 WARN     = "#c98a3a"
@@ -127,7 +136,7 @@ def _tool_button(text: str) -> QPushButton:
     btn.setCursor(Qt.CursorShape.PointingHandCursor)
     btn.setStyleSheet(f"""
         QPushButton {{
-            color: {RUST}; background-color: transparent;
+            color: {RUST_TEXT}; background-color: transparent;
             border: none; padding: 6px 10px;
             font-family: '{BODY_FONT}'; font-size: 11px;
         }}
@@ -141,7 +150,7 @@ def _flat_button(text: str) -> QPushButton:
     btn.setCursor(Qt.CursorShape.PointingHandCursor)
     btn.setStyleSheet(f"""
         QPushButton {{
-            color: {RUST}; background-color: transparent;
+            color: {RUST_TEXT}; background-color: transparent;
             border: none; padding: 4px 6px;
             font-family: '{BODY_FONT}'; font-size: 11px;
         }}
@@ -160,7 +169,7 @@ def _quiet_link_button(text: str) -> QPushButton:
     btn.setCursor(Qt.CursorShape.PointingHandCursor)
     btn.setStyleSheet(f"""
         QPushButton {{
-            color: {RUST}; background-color: {hex_to_rgba(IRON, 170)};
+            color: {RUST_TEXT}; background-color: {hex_to_rgba(IRON, 170)};
             border: none; border-radius: 4px; padding: 4px 8px;
             font-family: '{BODY_FONT}'; font-size: 11px;
         }}
@@ -228,7 +237,7 @@ class GrimDawnWidget(QWidget):
         title = QLabel("GRIM DAWN")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         title.setStyleSheet(f"""
-            color: {RUST}; background-color: {hex_to_rgba(IRON, 230)};
+            color: {RUST_TEXT}; background-color: {hex_to_rgba(IRON, 230)};
             border: 1px solid {PLAGUE}; border-radius: 6px; padding: 4px 14px;
             font-family: '{DISPLAY_FONT}'; font-size: 34px; letter-spacing: 1px;
         """)

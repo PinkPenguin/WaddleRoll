@@ -100,8 +100,38 @@ def race_factions(race: dict) -> list[str]:
     return [f.lower() for f in (race.get("faction") or []) if f]
 
 
+def load_roll_options(config_dir: Path) -> dict:
+    """{"roll_spec", "roll_race", "roll_profession"} -- module-level,
+    not per-ruleset, since this is a preference about what the roller
+    shows at all, not something that should vary by game version the
+    way the class/race/profession DATA itself does. Defaults to all
+    True (the only behavior that existed before this file did) if it
+    doesn't exist yet."""
+    path = config_dir / "roll_options.yaml"
+    if not path.exists():
+        return {"roll_spec": True, "roll_race": True, "roll_profession": True}
+    with open(path, "r", encoding="utf-8") as f:
+        data = yaml.safe_load(f) or {}
+    return {
+        "roll_spec": data.get("roll_spec", True),
+        "roll_race": data.get("roll_race", True),
+        "roll_profession": data.get("roll_profession", True),
+    }
+
+
+def save_roll_options(config_dir: Path, roll_spec: bool, roll_race: bool, roll_profession: bool) -> None:
+    config_dir.mkdir(parents=True, exist_ok=True)
+    path = config_dir / "roll_options.yaml"
+    with open(path, "w", encoding="utf-8") as f:
+        yaml.safe_dump(
+            {"roll_spec": roll_spec, "roll_race": roll_race, "roll_profession": roll_profession},
+            f, sort_keys=False,
+        )
+
+
 def roll(classes: list[dict], faction_filter: str = "any",
-         locked_class: str = None, locked_race: str = None) -> dict:
+         locked_class: str = None, locked_race: str = None,
+         roll_spec: bool = True, roll_race: bool = True) -> dict:
     """
     faction_filter: "any" | "alliance" | "horde" -- restricts the
     ELIGIBLE RACE POOL for whichever class gets picked, not the class
@@ -138,6 +168,17 @@ def roll(classes: list[dict], faction_filter: str = "any",
     notable chain independently. None (not a warning, not an error) if
     the class simply has no specs defined yet.
 
+    roll_spec / roll_race: when False, that field is skipped entirely
+    and comes back None -- same shape "this class has no specs
+    defined" already produces for spec, or "every race is excluded"
+    already produces for race, just without a warning attached, since
+    this is an intentional preference, not something to flag as a data
+    gap. Defaults to True for both, matching the only behavior that
+    existed before these were added. roll_race=False also disables the
+    symmetric race-lock behavior below regardless of what locked_race
+    is passed -- there's nothing to restrict the class pool by if race
+    isn't being rolled at all.
+
     Returns {"class", "race", "spec", "warning"} or {"error"} if
     nothing's enabled. "race" is None (with a warning, not an error) if
     the rolled class has no races eligible under the current faction
@@ -157,7 +198,7 @@ def roll(classes: list[dict], faction_filter: str = "any",
             and (faction_filter == "any" or faction_filter in race_factions(r))
         ]
 
-    if locked_race and not locked_class:
+    if roll_race and locked_race and not locked_class:
         # Restrict the class pool to only those that actually have this
         # race as an eligible option, then pick freely among THOSE --
         # "roll available classes," not just keep whichever class
@@ -175,8 +216,13 @@ def roll(classes: list[dict], faction_filter: str = "any",
     else:
         chosen_class = random.choice(eligible_classes)
 
-    eligible_specs = [s["name"] for s in chosen_class.get("specs", []) if not s.get("excluded", False)]
-    chosen_spec = random.choice(eligible_specs) if eligible_specs else None
+    chosen_spec = None
+    if roll_spec:
+        eligible_specs = [s["name"] for s in chosen_class.get("specs", []) if not s.get("excluded", False)]
+        chosen_spec = random.choice(eligible_specs) if eligible_specs else None
+
+    if not roll_race:
+        return {"class": chosen_class["name"], "race": None, "spec": chosen_spec, "warning": None}
 
     eligible_races = eligible_races_for(chosen_class)
 
