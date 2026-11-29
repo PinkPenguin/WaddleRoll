@@ -7,7 +7,6 @@ Plugin wrapper connecting the RimWorld screen to the launcher shell.
 from pathlib import Path
 
 from core.plugin_base import GameModule
-from modules.fallout4.module import ASSETS_DIR
 from modules.rimworld.ui import RimworldWidget
 from core.paths import get_app_root
 

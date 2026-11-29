@@ -2237,6 +2237,99 @@ classes:
     - name: Unending Storm
       excluded: false
       notable: true
+  - name: Summon Tide Elemental
+    excluded: false
+    nodes:
+    - name: Resurgence
+      notable: true
+      excluded: false
+    - name: Pools of Reverence
+      notable: false
+      excluded: true
+    - name: Artesian Well
+      notable: false
+      excluded: true
+    - name: Bird Bath
+      notable: false
+      excluded: true
+    - name: Ocean Currents
+      notable: false
+      excluded: true
+    - name: Twin Twisters
+      notable: false
+      excluded: true
+    - name: Wellspring
+      notable: true
+      excluded: false
+    - name: Harmony of Water
+      notable: false
+      excluded: true
+    - name: Azure Expanse
+      notable: false
+      excluded: true
+    - name: Tidal Pools
+      notable: false
+      excluded: true
+    - name: Water Spout
+      notable: false
+      excluded: true
+    - name: Return to Seafoam
+      notable: false
+      excluded: true
+    - name: King Tide
+      notable: false
+      excluded: true
+    - name: High Tide
+      notable: false
+      excluded: true
+    - name: Crimson Harbor
+      notable: false
+      excluded: true
+    - name: Whirlpools
+      notable: false
+      excluded: true
+    - name: Crashing Waves
+      notable: false
+      excluded: true
+    - name: Erosion
+      notable: false
+      excluded: true
+    - name: Mana Swell
+      notable: false
+      excluded: true
+    - name: Cove of Gulls
+      notable: false
+      excluded: true
+    - name: Riptide
+      notable: false
+      excluded: true
+    - name: Wake
+      notable: false
+      excluded: true
+    - name: Seahenge
+      notable: false
+      excluded: true
+    - name: Backflow
+      notable: false
+      excluded: true
+    - name: Northern Seas
+      notable: false
+      excluded: true
+    - name: Elemental Fury
+      notable: false
+      excluded: true
+    - name: Wind Elemental
+      notable: true
+      excluded: false
+    - name: Thunder Elemental
+      notable: true
+      excluded: false
+    - name: Unleashed Elements
+      notable: true
+      excluded: false
+    - name: Tidal Totem
+      notable: true
+      excluded: false
 - name: Mage
   excluded: false
   skills:
@@ -6860,6 +6953,102 @@ classes:
     - name: Inner Flame
       excluded: true
       notable: false
+  - name: Radiant Lance
+    excluded: false
+    nodes:
+    - name: Holy Prism
+      notable: false
+      excluded: true
+    - name: Crescendo of Light
+      notable: false
+      excluded: true
+    - name: Scathing Light
+      notable: true
+      excluded: false
+    - name: Eagle's Foot
+      notable: false
+      excluded: true
+    - name: Sunbeam
+      notable: true
+      excluded: false
+    - name: Consecrated Storm
+      notable: false
+      excluded: true
+    - name: Afterglow
+      notable: false
+      excluded: true
+    - name: Lay Bare
+      notable: false
+      excluded: true
+    - name: Piercing Light
+      notable: false
+      excluded: true
+    - name: Resplendent Aegis
+      notable: false
+      excluded: false
+    - name: Essence of Divinity
+      notable: false
+      excluded: true
+    - name: Conduit of Light
+      notable: false
+      excluded: true
+    - name: Bestowed Radiance
+      notable: false
+      excluded: true
+    - name: Sacred Vulture
+      notable: false
+      excluded: true
+    - name: Abyssal Heresy
+      notable: true
+      excluded: false
+    - name: Anointed Flames
+      notable: true
+      excluded: false
+    - name: Avenging Wrath
+      notable: false
+      excluded: true
+    - name: Golden Reliquary
+      notable: true
+      excluded: false
+    - name: Awestruck
+      notable: false
+      excluded: true
+    - name: Dominion of the Sky
+      notable: false
+      excluded: false
+    - name: Righteous Preservation
+      notable: false
+      excluded: true
+    - name: Long Hands
+      notable: false
+      excluded: true
+    - name: Solace
+      notable: false
+      excluded: true
+    - name: Rahyeh's Fury
+      notable: false
+      excluded: true
+    - name: Devotion
+      notable: false
+      excluded: true
+    - name: Blessed Rain
+      notable: false
+      excluded: true
+    - name: Radiant Inquisition
+      notable: false
+      excluded: true
+    - name: Sunrise Liturgy
+      notable: false
+      excluded: true
+    - name: Cloud Burst
+      notable: true
+      excluded: false
+    - name: Cloudless Sky
+      notable: true
+      excluded: false
+    - name: Exterminatus
+      notable: false
+      excluded: true
 - name: Acolyte
   excluded: false
   skills:
@@ -11588,3 +11777,90 @@ classes:
     - name: Falcon's Gale
       excluded: false
       notable: true
+  - name: Dreamslash
+    excluded: false
+    nodes:
+    - name: Dreamshift
+      notable: true
+      excluded: false
+    - name: Figments of Annihilation
+      notable: false
+      excluded: true
+    - name: Inception
+      notable: false
+      excluded: true
+    - name: Shared Memories
+      notable: false
+      excluded: true
+    - name: Night Terror
+      notable: false
+      excluded: true
+    - name: Dreamwalker
+      notable: false
+      excluded: true
+    - name: Gift of Lucidity
+      notable: false
+      excluded: true
+    - name: Deadly Premonitions
+      notable: false
+      excluded: true
+    - name: Collapsing Shadows
+      notable: false
+      excluded: true
+    - name: Narcolepsy
+      notable: true
+      excluded: false
+    - name: Grand Delusion
+      notable: false
+      excluded: true
+    - name: Nightmare Steel
+      notable: true
+      excluded: false
+    - name: Veil of Night
+      notable: false
+      excluded: true
+    - name: Distorted Blade
+      notable: false
+      excluded: true
+    - name: Imaginary Plate
+      notable: false
+      excluded: true
+    - name: Umbral Recollection
+      notable: false
+      excluded: true
+    - name: Illusory Edge
+      notable: false
+      excluded: true
+    - name: Trance of Wrath
+      notable: true
+      excluded: false
+    - name: Shrouded Dreams
+      notable: false
+      excluded: true
+    - name: Domain of Night
+      notable: false
+      excluded: true
+    - name: Wounds in Reality
+      notable: false
+      excluded: true
+    - name: Gathering Darkness
+      notable: false
+      excluded: true
+    - name: Sleep Paralysis
+      notable: false
+      excluded: true
+    - name: Prophecy of Flames
+      notable: false
+      excluded: true
+    - name: Somnambulism
+      notable: false
+      excluded: true
+    - name: Recurring Dreams
+      notable: false
+      excluded: true
+    - name: Trance of Isolation
+      notable: true
+      excluded: false
+    - name: Apocalyptic Vision
+      notable: true
+      excluded: false

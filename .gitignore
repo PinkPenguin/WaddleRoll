@@ -23,3 +23,6 @@ release/
 # Local config
 last_roll.yaml
 roll_history.yaml
+
+# AI tools and information
+tools/

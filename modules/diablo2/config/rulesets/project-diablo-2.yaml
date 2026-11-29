@@ -1,0 +1,412 @@
+classes:
+- name: Amazon
+  excluded: false
+  skills:
+  - name: Jab
+    excluded: false
+  - name: Poison Javelin
+    excluded: false
+  - name: Power Strike
+    excluded: false
+  - name: Lightning Bolt
+    excluded: false
+  - name: Fend
+    excluded: false
+  - name: Charged Strike
+    excluded: false
+  - name: Plague Javelin
+    excluded: false
+  - name: Lightning Strike
+    excluded: false
+  - name: Lightning Fury
+    excluded: false
+  - name: Inner Sight
+    excluded: false
+  - name: Slow Movement
+    excluded: false
+  - name: Decoy
+    excluded: false
+  - name: Valkyrie
+    excluded: false
+  - name: Magic Arrow
+    excluded: false
+  - name: Cold Arrow
+    excluded: false
+  - name: Multiple Shot
+    excluded: false
+  - name: Fire Arrow
+    excluded: false
+  - name: Ice Arrow
+    excluded: false
+  - name: Guided Arrow
+    excluded: false
+  - name: Exploding Arrow
+    excluded: false
+  - name: Strafe
+    excluded: false
+  - name: Freezing Arrow
+    excluded: false
+  - name: Immolation Arrow
+    excluded: false
+- name: Assassin
+  excluded: false
+  skills:
+  - name: Tiger Strike
+    excluded: false
+  - name: Dragon Talon
+    excluded: false
+  - name: Fists of Fire
+    excluded: false
+  - name: Dragon Claw
+    excluded: false
+  - name: Cobra Strike
+    excluded: false
+  - name: Claws of Thunder
+    excluded: false
+  - name: Dragon Tail
+    excluded: false
+  - name: Blades of Ice
+    excluded: false
+  - name: Dragon Flight
+    excluded: false
+  - name: Phoenix Strike
+    excluded: false
+  - name: Psychic Hammer
+    excluded: false
+  - name: Burst of Speed
+    excluded: false
+  - name: Cloak of Shadows
+    excluded: false
+  - name: Fade
+    excluded: true
+  - name: Shadow Warrior
+    excluded: false
+  - name: Mind Blast
+    excluded: false
+  - name: Venom
+    excluded: false
+  - name: Shadow Master
+    excluded: false
+  - name: Fire Blast
+    excluded: false
+  - name: Shock Web
+    excluded: false
+  - name: Blade Sentinel
+    excluded: false
+  - name: Charged Bolt Sentry
+    excluded: false
+  - name: Wake of Fire
+    excluded: false
+  - name: Blade Fury
+    excluded: false
+  - name: Lightning Sentry
+    excluded: false
+  - name: Wake of Inferno
+    excluded: false
+  - name: Blade Shield
+    excluded: false
+  - name: Chain Lightning Sentry
+    excluded: false
+  - name: Death Sentry
+    excluded: false
+- name: Barbarian
+  excluded: false
+  skills:
+  - name: Howl
+    excluded: false
+  - name: Find Potion
+    excluded: false
+  - name: Shout
+    excluded: false
+  - name: War Cry
+    excluded: false
+  - name: Find Item
+    excluded: false
+  - name: Taunt
+    excluded: false
+  - name: Battle Orders
+    excluded: false
+  - name: Grim Ward
+    excluded: false
+  - name: Battle Command
+    excluded: false
+  - name: Battle Cry
+    excluded: false
+  - name: Bash
+    excluded: false
+  - name: Double Swing
+    excluded: false
+  - name: Stun
+    excluded: false
+  - name: Frenzy
+    excluded: false
+  - name: Leap
+    excluded: false
+  - name: Concentrate
+    excluded: false
+  - name: Double Throw
+    excluded: false
+  - name: Split Throw
+    excluded: false
+  - name: Leap Attack
+    excluded: false
+  - name: Berserk
+    excluded: false
+  - name: Whirlwind
+    excluded: false
+- name: Druid
+  excluded: false
+  skills:
+  - name: Firestorm
+    excluded: false
+  - name: Arctic Blast
+    excluded: false
+  - name: Molten Boulder
+    excluded: false
+  - name: Cyclone Armor
+    excluded: false
+  - name: Fissure
+    excluded: false
+  - name: Twister
+    excluded: false
+  - name: Gust
+    excluded: false
+  - name: Volcano
+    excluded: false
+  - name: Tornado
+    excluded: false
+  - name: Armageddon
+    excluded: false
+  - name: Hurricane
+    excluded: false
+  - name: Werewolf
+    excluded: false
+  - name: Werebear
+    excluded: false
+  - name: Feral Rage
+    excluded: false
+  - name: Maul
+    excluded: false
+  - name: Hunger
+    excluded: false
+  - name: Rabies
+    excluded: false
+  - name: Shock Wave
+    excluded: false
+  - name: Fire Claws
+    excluded: false
+  - name: Fury
+    excluded: false
+  - name: Raven
+    excluded: false
+  - name: Poison Creeper
+    excluded: false
+  - name: Heart of Wolverine
+    excluded: false
+  - name: Summon Spirit Wolf
+    excluded: false
+  - name: Carrion Vine
+    excluded: false
+  - name: Spirit of Barbs
+    excluded: false
+  - name: Summon Dire Wolf
+    excluded: false
+  - name: Solar Creeper
+    excluded: false
+  - name: Oak Sage
+    excluded: false
+  - name: Summon Grizzly
+    excluded: false
+- name: Necromancer
+  excluded: false
+  skills:
+  - name: Raise Skeleton Warrior
+    excluded: false
+  - name: Clay Golem
+    excluded: false
+  - name: Raise Skeletal Mage
+    excluded: false
+  - name: Blood Golem
+    excluded: false
+  - name: Blood Warp
+    excluded: false
+  - name: Iron Golem
+    excluded: false
+  - name: Raise Skeleton Archer
+    excluded: false
+  - name: Fire Golem
+    excluded: false
+  - name: Revive
+    excluded: false
+  - name: Poison Strike
+    excluded: false
+  - name: Teeth
+    excluded: false
+  - name: Corpse Explosion
+    excluded: false
+  - name: Bone Armor
+    excluded: false
+  - name: Desecrate
+    excluded: false
+  - name: Bone Wall
+    excluded: false
+  - name: Bone Spear
+    excluded: false
+  - name: Bone Prison
+    excluded: false
+  - name: Poison Nova
+    excluded: false
+  - name: Bone Spirit
+    excluded: false
+  - name: Amplify Damage
+    excluded: false
+  - name: Dark Pact
+    excluded: false
+  - name: Dim Vision
+    excluded: false
+  - name: Iron Maiden
+    excluded: false
+  - name: Life Tap
+    excluded: false
+  - name: Terror
+    excluded: false
+  - name: Weaken
+    excluded: false
+  - name: Confuse
+    excluded: false
+  - name: Decrepify
+    excluded: false
+  - name: Attract
+    excluded: false
+  - name: Lower Resist
+    excluded: false
+- name: Paladin
+  excluded: false
+  skills:
+  - name: Prayer
+    excluded: false
+  - name: Resist Fire
+    excluded: false
+  - name: Defiance
+    excluded: false
+  - name: Resist Cold
+    excluded: false
+  - name: Cleansing
+    excluded: false
+  - name: Resist Lightning
+    excluded: false
+  - name: Vigor
+    excluded: false
+  - name: Meditation
+    excluded: false
+  - name: Redemption
+    excluded: false
+  - name: Salvation
+    excluded: false
+  - name: Might
+    excluded: false
+  - name: Holy Fire
+    excluded: false
+  - name: Thorns
+    excluded: false
+  - name: Blessed Aim
+    excluded: false
+  - name: Concentration
+    excluded: false
+  - name: Holy Freeze
+    excluded: false
+  - name: Holy Shock
+    excluded: false
+  - name: Sanctuary
+    excluded: false
+  - name: Fanaticism
+    excluded: false
+  - name: Conviction
+    excluded: false
+  - name: Zeal
+    excluded: false
+  - name: Holy Bolt
+    excluded: false
+  - name: Smite
+    excluded: false
+  - name: Sacrifice
+    excluded: false
+  - name: Holy Light
+    excluded: false
+  - name: Charge
+    excluded: false
+  - name: Vengeance
+    excluded: false
+  - name: Blessed Hammer
+    excluded: false
+  - name: Holy Shield
+    excluded: false
+  - name: Joust
+    excluded: false
+  - name: Fist of the Heavens
+    excluded: false
+  - name: Holy Sword
+    excluded: false
+  - name: Holy Nova
+    excluded: false
+- name: Sorceress
+  excluded: false
+  skills:
+  - name: Ice Bolt
+    excluded: false
+  - name: Cold Enchant
+    excluded: false
+  - name: Frost Nova
+    excluded: false
+  - name: Ice Blast
+    excluded: false
+  - name: Shiver Armor
+    excluded: false
+  - name: Glacial Spike
+    excluded: false
+  - name: Blizzard
+    excluded: false
+  - name: Ice Barrage
+    excluded: false
+  - name: Chilling Armor
+    excluded: false
+  - name: Frozen Orb
+    excluded: false
+  - name: Static Field
+    excluded: false
+  - name: Charged Bolt
+    excluded: false
+  - name: Telekinesis
+    excluded: false
+  - name: Nova
+    excluded: false
+  - name: Lightning
+    excluded: false
+  - name: Teleport
+    excluded: false
+  - name: Thunder Storm
+    excluded: false
+  - name: Chain Lightning
+    excluded: false
+  - name: Energy Shield
+    excluded: false
+  - name: Inferno
+    excluded: false
+  - name: Fire Bolt
+    excluded: false
+  - name: Blaze
+    excluded: false
+  - name: Fire Wall
+    excluded: false
+  - name: Fire Ball
+    excluded: false
+  - name: Lesser Hydra
+    excluded: false
+  - name: Enchant Fire
+    excluded: false
+  - name: Meteor
+    excluded: false
+  - name: Combustion
+    excluded: false
+  - name: Hydra
+    excluded: false

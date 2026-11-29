@@ -7,7 +7,6 @@ Plugin wrapper connecting the Pokemon screen to the launcher shell.
 from pathlib import Path
 
 from core.plugin_base import GameModule
-from modules.fallout4.module import ASSETS_DIR
 from modules.pokemon.ui import PokemonWidget
 from core.paths import get_app_root
 
