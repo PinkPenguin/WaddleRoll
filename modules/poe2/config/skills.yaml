@@ -366,7 +366,7 @@ skills:
   excluded: false
 - name: Unleash
   is_vaal_skill: false
-  is_item_skill: false
+  is_item_skill: true
   is_ascendancy_skill: false
   excluded: false
 - name: Ember Fusillade
@@ -573,7 +573,7 @@ skills:
   is_vaal_skill: false
   is_item_skill: false
   is_ascendancy_skill: false
-  excluded: false
+  excluded: true
 - name: Comet
   is_vaal_skill: false
   is_item_skill: false
@@ -638,7 +638,7 @@ skills:
   is_vaal_skill: false
   is_item_skill: false
   is_ascendancy_skill: false
-  excluded: false
+  excluded: true
 - name: Elemental Conflux
   is_vaal_skill: false
   is_item_skill: false
@@ -666,7 +666,7 @@ skills:
   excluded: true
 - name: Consecrate
   is_vaal_skill: false
-  is_item_skill: false
+  is_item_skill: true
   is_ascendancy_skill: false
   excluded: false
 - name: Armour Piercing Rounds
@@ -1862,5 +1862,50 @@ skills:
 - name: Soul Extraction
   is_vaal_skill: false
   is_item_skill: false
+  is_ascendancy_skill: false
+  excluded: false
+- name: Crushing Earth
+  is_vaal_skill: false
+  is_item_skill: true
+  is_ascendancy_skill: false
+  excluded: false
+- name: Shrapnel Trap
+  is_vaal_skill: false
+  is_item_skill: true
+  is_ascendancy_skill: false
+  excluded: false
+- name: Release Toxin
+  is_vaal_skill: false
+  is_item_skill: true
+  is_ascendancy_skill: false
+  excluded: false
+- name: Conduit
+  is_vaal_skill: false
+  is_item_skill: true
+  is_ascendancy_skill: false
+  excluded: false
+- name: Fulmination
+  is_vaal_skill: false
+  is_item_skill: true
+  is_ascendancy_skill: false
+  excluded: false
+- name: Burning Effigy
+  is_vaal_skill: false
+  is_item_skill: true
+  is_ascendancy_skill: false
+  excluded: false
+- name: Transience
+  is_vaal_skill: false
+  is_item_skill: true
+  is_ascendancy_skill: false
+  excluded: false
+- name: Shard of Winter
+  is_vaal_skill: false
+  is_item_skill: true
+  is_ascendancy_skill: false
+  excluded: false
+- name: Enervating Nova
+  is_vaal_skill: false
+  is_item_skill: true
   is_ascendancy_skill: false
   excluded: false
