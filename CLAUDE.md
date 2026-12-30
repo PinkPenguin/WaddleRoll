@@ -42,6 +42,7 @@ Six docs in `docs/` hold the project knowledge. They are long, so read them on d
 
 ## Working with Alen
 
+- **Do all work inside the project folder**, including temporary files, backups and previews. Anything that has to go elsewhere, such as the Start menu, is Alen's to move.
 - **Git commit messages are a single line, with no body and no trailers, with no exceptions.** Don't offer to split a large diff into several commits.
 - If a file needed to verify something is missing, ask for it. Don't build a mock-up to test against.
 - Verify, don't assert. Say plainly what is confirmed, what is inferred, and what is a guess. Don't fill a gap with a plausible answer.
