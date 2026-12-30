@@ -37,6 +37,9 @@ Open items only. Remove an item once it's done, git has the history.
 
 ## Features and ideas
 
+- [ ] Factorio: checkboxes (no enemies, peaceful, pollution, evolution,
+      expansion on/off) and map size are not rolled
+
 - [ ] Auto-update via the GitHub Releases API (no self-hosted service)
 - [ ] Dota 2: card-style build list showing notes, instead of a table of
       names

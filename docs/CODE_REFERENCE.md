@@ -619,6 +619,25 @@ systematically bear a lower penalty than whichever iterates last.
 
 ---
 
+### Factorio
+
+Takes the user's own map exchange string, rolls some values and writes
+it back, everything else passes through unchanged. Only 2.1 strings are
+accepted.
+
+```python
+class Exchange(text)          # get(key, field), set(...), encode()
+def roll(base_string, rolls, weighted=True, keep_achievements=True, rng=random) -> dict
+```
+
+Named map controls are found by name. Other settings are located
+relative to the control list, the pollution block and the end of the
+data, an unfamiliar layout raises `ExchangeError`. Spoiling rate is
+stored inverted, and so is Scale on the Terrain tab's Scale/Coverage
+rows (stored as frequency). `config/rolls.yaml` holds each setting's range (as
+multipliers of the user's value), harder direction and achievement flag.
+The pasted string is kept in `last_roll.yaml` so it never ships.
+
 ## Per-module `editor.py` — brief
 
 Thin wiring layers, not independent logic: one function per top-level

@@ -1,0 +1,409 @@
+# What the Factorio roller may change, and how far.
+#
+# low/high are multipliers on the value in YOUR default string, not on the
+# game's defaults. They are tuning choices, edit them freely.
+# harder: which direction makes the game harder (higher / lower / none).
+# achievement: true = with Keep Achievements on, only ever moves harder, and
+#   is left alone if harder is "none". Which settings really affect
+#   achievements is only partly known, so anything doubtful is true.
+#   Confirmed in game: no warning with these settings pushed harder.
+# excluded: true = never rolled.
+# fields: which of frequency/size/richness apply (named map controls only).
+
+# scale_coverage: the game labels this row Scale/Coverage instead of
+#   frequency/size, and Scale is stored inverted. harder/low/high apply to
+#   what the game shows.
+# continuity: a cliff row, the game calls its size Continuity.
+# Trees: confirmed in game, raising either slider above 100% disables
+# achievements, so Keep Achievements only ever lowers them.
+
+rolls:
+- name: "Iron ore"
+  key: "iron-ore"
+  group: "Resources"
+  fields: [frequency, size, richness]
+  harder: "lower"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Copper ore"
+  key: "copper-ore"
+  group: "Resources"
+  fields: [frequency, size, richness]
+  harder: "lower"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Coal"
+  key: "coal"
+  group: "Resources"
+  fields: [frequency, size, richness]
+  harder: "lower"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Stone"
+  key: "stone"
+  group: "Resources"
+  fields: [frequency, size, richness]
+  harder: "lower"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Uranium ore"
+  key: "uranium-ore"
+  group: "Resources"
+  fields: [frequency, size, richness]
+  harder: "lower"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Crude oil"
+  key: "crude-oil"
+  group: "Resources"
+  fields: [frequency, size, richness]
+  harder: "lower"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Sulfuric acid geyser"
+  key: "sulfuric_acid_geyser"
+  group: "Resources"
+  fields: [frequency, size, richness]
+  harder: "lower"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Calcite"
+  key: "calcite"
+  group: "Resources"
+  fields: [frequency, size, richness]
+  harder: "lower"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Vulcanus coal"
+  key: "vulcanus_coal"
+  group: "Resources"
+  fields: [frequency, size, richness]
+  harder: "lower"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Tungsten ore"
+  key: "tungsten_ore"
+  group: "Resources"
+  fields: [frequency, size, richness]
+  harder: "lower"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Gleba stone"
+  key: "gleba_stone"
+  group: "Resources"
+  fields: [frequency, size, richness]
+  harder: "lower"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Scrap"
+  key: "scrap"
+  group: "Resources"
+  fields: [frequency, size, richness]
+  harder: "lower"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Aquilo crude oil"
+  key: "aquilo_crude_oil"
+  group: "Resources"
+  fields: [frequency, size, richness]
+  harder: "lower"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Lithium brine"
+  key: "lithium_brine"
+  group: "Resources"
+  fields: [frequency, size, richness]
+  harder: "lower"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Fluorine vent"
+  key: "fluorine_vent"
+  group: "Resources"
+  fields: [frequency, size, richness]
+  harder: "lower"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Water"
+  key: "water"
+  scale_coverage: true
+  group: "Terrain"
+  fields: [frequency, size]
+  harder: "none"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Trees"
+  key: "trees"
+  scale_coverage: true
+  group: "Terrain"
+  fields: [frequency, size]
+  harder: "lower"
+  achievement: true
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Rocks"
+  key: "rocks"
+  scale_coverage: true
+  group: "Terrain"
+  fields: [frequency, size]
+  harder: "none"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Nauvis cliffs"
+  key: "nauvis_cliff"
+  continuity: true
+  group: "Terrain"
+  fields: [frequency, size]
+  harder: "higher"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Vulcanus volcanism"
+  key: "vulcanus_volcanism"
+  scale_coverage: true
+  group: "Terrain"
+  fields: [frequency, size]
+  harder: "none"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Gleba water"
+  key: "gleba_water"
+  scale_coverage: true
+  group: "Terrain"
+  fields: [frequency, size]
+  harder: "none"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Gleba plants"
+  key: "gleba_plants"
+  scale_coverage: true
+  group: "Terrain"
+  fields: [frequency, size]
+  harder: "lower"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Gleba cliffs"
+  key: "gleba_cliff"
+  continuity: true
+  group: "Terrain"
+  fields: [frequency, size]
+  harder: "higher"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Fulgora islands"
+  key: "fulgora_islands"
+  scale_coverage: true
+  group: "Terrain"
+  fields: [frequency, size]
+  harder: "lower"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Fulgora cliffs"
+  key: "fulgora_cliff"
+  continuity: true
+  group: "Terrain"
+  fields: [frequency, size]
+  harder: "higher"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Enemy bases"
+  key: "enemy-base"
+  group: "Enemies"
+  fields: [frequency, size]
+  harder: "higher"
+  achievement: true
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Gleba enemy bases"
+  key: "gleba_enemy_base"
+  group: "Enemies"
+  fields: [frequency, size]
+  harder: "higher"
+  achievement: true
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Starting area size"
+  key: "starting_area"
+  group: "Enemies"
+  harder: "lower"
+  achievement: true
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Minimum expansion distance"
+  key: "expansion_min_distance"
+  group: "Expansion"
+  harder: "lower"
+  achievement: true
+  low: 0.6
+  high: 1.6
+  excluded: false
+- name: "Maximum expansion distance"
+  key: "expansion_max_distance"
+  group: "Expansion"
+  harder: "higher"
+  achievement: true
+  low: 0.6
+  high: 1.8
+  excluded: false
+- name: "Evolution group size factor"
+  key: "expansion_group_factor"
+  group: "Expansion"
+  harder: "higher"
+  achievement: true
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Minimum cooldown"
+  key: "expansion_min_cooldown"
+  group: "Expansion"
+  harder: "lower"
+  achievement: true
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Maximum cooldown"
+  key: "expansion_max_cooldown"
+  group: "Expansion"
+  harder: "lower"
+  achievement: true
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Time factor"
+  key: "evolution_time"
+  group: "Evolution"
+  harder: "higher"
+  achievement: true
+  low: 0.5
+  high: 2.5
+  excluded: false
+- name: "Destroy factor"
+  key: "evolution_destroy"
+  group: "Evolution"
+  harder: "higher"
+  achievement: true
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Pollution factor"
+  key: "evolution_pollution"
+  group: "Evolution"
+  harder: "higher"
+  achievement: true
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Absorption modifier"
+  key: "pollution_absorption"
+  group: "Pollution"
+  harder: "lower"
+  achievement: true
+  low: 0.6
+  high: 1.6
+  excluded: false
+- name: "Attack cost modifier"
+  key: "pollution_attack_cost"
+  group: "Pollution"
+  harder: "lower"
+  achievement: true
+  low: 0.6
+  high: 1.6
+  excluded: false
+- name: "Minimum to damage trees"
+  key: "pollution_tree_damage_min"
+  group: "Pollution"
+  harder: "lower"
+  achievement: true
+  low: 0.5
+  high: 1.6
+  excluded: false
+- name: "Absorbed per damaged tree"
+  key: "pollution_tree_absorbed"
+  group: "Pollution"
+  harder: "lower"
+  achievement: true
+  low: 0.5
+  high: 1.6
+  excluded: false
+- name: "Diffusion ratio"
+  key: "pollution_diffusion"
+  group: "Pollution"
+  harder: "higher"
+  achievement: true
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Tech price multiplier"
+  key: "tech_price"
+  group: "Difficulty"
+  harder: "higher"
+  achievement: true
+  low: 0.5
+  high: 3.0
+  excluded: false
+- name: "Spoiling rate"
+  key: "spoil_rate"
+  group: "Difficulty"
+  harder: "higher"
+  achievement: true
+  low: 0.5
+  high: 2.0
+  excluded: false
+- name: "Asteroid spawning rate"
+  key: "asteroid_rate"
+  group: "Difficulty"
+  harder: "none"
+  achievement: false
+  low: 0.5
+  high: 2.0
+  excluded: false

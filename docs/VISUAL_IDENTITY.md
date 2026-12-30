@@ -210,6 +210,19 @@ module's `ui.py`; if the two disagree, the code wins.
 
 ---
 
+## Factorio
+
+- **Palette**: `BG #12140f` / `BG_PANEL #1b1e16` (olive charcoal),
+  `BG_FIELD #0c0e09`, `LIME #a8e03a` / `LIME_DIM #4d661c`, `TEXT
+  #e3e6da` / `TEXT_DIM #9ba290`, `WARN #e8a640`.
+- **Font**: Corbel (Consolas for the exchange strings).
+- **Panel**: `HazardPlate`, custom-painted, square edges with a diagonal
+  hazard-stripe band along the top.
+- **Distinct from**: lime is 41+ CIE76 delta-E from every other accent.
+  Factorio's own orange was avoided, RimWorld and Pokémon sit too near.
+
+---
+
 ## Cross-module notes
 
 - **Light vs. dark**: Pokémon is the only light-background module.

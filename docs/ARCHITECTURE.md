@@ -11,9 +11,9 @@ itself changes, or a genuinely new shared `ui/` piece is added.
 A plugin architecture: one shell, N independent game modules. The
 shell has zero game-specific knowledge. It discovers modules at
 startup, shows a picker, and mounts whatever widget a chosen module
-returns. Twelve modules exist as of this writing: WoW, PoE1, PoE2, Hero
+returns. Thirteen modules exist as of this writing: WoW, PoE1, PoE2, Hero
 Siege, Grim Dawn, Last Epoch, Fallout 4, Torchlight Infinite, Dota 2,
-Pokémon, RimWorld, Diablo II.
+Pokémon, RimWorld, Diablo II, Factorio.
 
 ## The module pattern
 
