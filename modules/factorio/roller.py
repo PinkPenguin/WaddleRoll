@@ -220,7 +220,22 @@ def save_settings(path: Path, settings: dict) -> None:
 KEEP_UNCHANGED_CHANCE = 0.65
 
 
-def _factor(entry: dict, weighted: bool, keep: bool, rng) -> float:
+# Spread of the bell curve (in log space) that weights the notched sliders.
+# Their range is the whole slider, so this is what keeps most rolls close
+# to your value: about 1 in 3 lands beyond 75%..150%, under 1 in 40 at 400%
+# or further.
+SLIDER_SPREAD = 0.6
+
+
+def _bell(low: float, high: float, rng) -> float:
+    """A normal draw around 0, redrawn until it fits inside low..high."""
+    while True:
+        value = rng.gauss(0.0, SLIDER_SPREAD)
+        if low <= value <= high:
+            return value
+
+
+def _factor(entry: dict, weighted: bool, keep: bool, rng, notched: bool) -> float:
     """Multiplier applied to the value in the user's own string. Worked in
     log space so that x0.5 and x2 count as equally big steps."""
     low, high = math.log(entry.get("low", 1.0)), math.log(entry.get("high", 1.0))
@@ -228,8 +243,14 @@ def _factor(entry: dict, weighted: bool, keep: bool, rng) -> float:
         harder = entry.get("harder")
         if harder not in ("higher", "lower") or rng.random() < KEEP_UNCHANGED_CHANCE:
             return 1.0
+        if notched:
+            step = abs(_bell(-high if harder == "higher" else low,
+                             high if harder == "higher" else -low, rng))
+            return math.exp(step if harder == "higher" else -step)
         # Squaring makes small steps much more common than big ones.
         return math.exp((high if harder == "higher" else low) * rng.random() ** 2)
+    if weighted and notched:
+        return math.exp(_bell(low, high, rng))
     if weighted:
         return math.exp(rng.triangular(low, high, 0.0))
     return math.exp(rng.uniform(low, high))
@@ -242,7 +263,8 @@ def _roll_value(stored: float, entry: dict, key: str, field, weighted, keep, rng
     else:
         scale, decimals, unit = 100, 0, "%"
 
-    factor = _factor(entry, weighted, keep, rng)
+    notched = field is not None or key == "starting_area"
+    factor = _factor(entry, weighted, keep, rng, notched)
     if factor == 1.0 or stored <= 0:
         return None
     if field is not None or key == "starting_area":

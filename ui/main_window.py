@@ -11,11 +11,19 @@ game-specific knowledge -- everything about a game lives in its own module.
 
 from PySide6.QtWidgets import (
     QMainWindow, QStackedWidget, QWidget, QVBoxLayout, QHBoxLayout, QPushButton,
+    QFileDialog, QMessageBox,
 )
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QImage
 
 from core.discovery import discover_modules
-from core.launcher_settings import load_hidden_module_ids, save_hidden_module_ids
+from core.launcher_settings import (
+    load_hidden_module_ids, save_hidden_module_ids,
+    load_module_visual_settings, save_module_background_ignored,
+)
+from core.paths import get_app_root
+from ui.assets import find_background_art, set_custom_background
+from ui.background_widget import BackgroundWidget
 from ui.game_picker import GamePicker, compute_picker_size
 from ui.module_visibility import open_module_visibility_dialog
 
@@ -74,7 +82,7 @@ class MainWindow(QMainWindow):
         module = self.modules[module_id]
 
         if module_id not in self._module_pages:
-            page = self._wrap_with_back_button(module.get_widget(), module.background_color)
+            page = self._wrap_with_back_button(module_id, module.get_widget(), module.background_color)
             self._module_pages[module_id] = page
             self.stack.addWidget(page)
 
@@ -90,7 +98,8 @@ class MainWindow(QMainWindow):
     def _picker_size(self) -> tuple:
         return compute_picker_size(len(self._visible_modules()))
 
-    def _wrap_with_back_button(self, module_widget: QWidget, background_color: str) -> QWidget:
+    def _wrap_with_back_button(self, module_id: str, module_widget: QWidget,
+                               background_color: str) -> QWidget:
         wrapper = QWidget()
         wrapper.setStyleSheet(f"background-color: {background_color};")
         layout = QVBoxLayout(wrapper)
@@ -108,7 +117,53 @@ class MainWindow(QMainWindow):
         back_btn.clicked.connect(self._show_picker)
         bar.addWidget(back_btn)
         bar.addStretch(1)
+        for button in self._background_buttons(module_id, module_widget, back_btn.styleSheet()):
+            bar.addWidget(button)
         layout.addLayout(bar)
 
         layout.addWidget(module_widget, stretch=1)
         return wrapper
+
+    def _background_buttons(self, module_id: str, module_widget: QWidget,
+                            style: str) -> list[QPushButton]:
+        """"Load background..." and "Background: On/Off" for a module that
+        draws background art. Both apply straight away, nothing is
+        reloaded. The switch is hidden until there is art to switch."""
+        background = module_widget.findChild(BackgroundWidget)
+        if background is None:
+            return []
+        assets_dir = get_app_root() / "modules" / module_id / "assets"
+
+        load, switch = QPushButton("Load background..."), QPushButton()
+        for button in (load, switch):
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            button.setStyleSheet(style)
+
+        def refresh():
+            art = find_background_art(assets_dir)
+            ignored = load_module_visual_settings(module_id)["ignore_background"]
+            switch.setText("Background: Off" if ignored else "Background: On")
+            switch.setHidden(art is None)
+            background.set_image(None if ignored else art)
+
+        def toggle():
+            ignored = load_module_visual_settings(module_id)["ignore_background"]
+            save_module_background_ignored(module_id, not ignored)
+            refresh()
+
+        def pick():
+            path, _ = QFileDialog.getOpenFileName(
+                self, "Load background", "", "Images (*.png *.jpg *.jpeg)")
+            if not path:
+                return
+            if QImage(path).isNull():
+                QMessageBox.warning(self, "Load background", "That file couldn't be read as an image.")
+                return
+            set_custom_background(assets_dir, path)
+            save_module_background_ignored(module_id, False)
+            refresh()
+
+        load.clicked.connect(pick)
+        switch.clicked.connect(toggle)
+        refresh()
+        return [load, switch]

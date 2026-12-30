@@ -19,11 +19,8 @@ brand-new module shows up automatically without being added to an
 "enabled" list anywhere; for (2)/(3), it means art shows by default
 once it exists, not the other way around.
 
-(2) and (3) are deliberately hand-edit-only -- no in-app UI for them,
-by explicit request ("doesn't have to be easily accessible, just don't
-want to juggle files to turn it off"). Same convention as
-remember_last_roll elsewhere in this project: a real setting, just not
-one that needs a checkbox.
+A module's ignore_background has an in-app switch, in the bar next to
+"Back to games". The rest of (2) and (3) is hand-edit-only, by request.
 
 Since this one file now holds multiple independent settings sections,
 every save function here reads the whole file first and only updates
@@ -93,3 +90,10 @@ def load_module_visual_settings(module_id: str) -> dict:
         "ignore_background": mv.get("ignore_background", False),
         "ignore_card": mv.get("ignore_card", False),
     }
+
+
+def save_module_background_ignored(module_id: str, ignored: bool) -> None:
+    """Changes just this one flag, other modules' hand-edits are kept."""
+    visuals = _load_all().get("module_visuals") or {}
+    visuals[module_id] = {**(visuals.get(module_id) or {}), "ignore_background": ignored}
+    _save_key("module_visuals", visuals)

@@ -37,6 +37,13 @@ Open items only. Remove an item once it's done, git has the history.
 
 ## Features and ideas
 
+- [ ] Expose roll weighting as a setting in each module that uses it.
+      Factorio (`SLIDER_SPREAD`, `KEEP_UNCHANGED_CHANCE`), Fallout 4
+      (`SPECIAL_WEIGHT`, `WEIGHT_PENALTY`, `WEIGHT_BONUS`,
+      `SPECIAL_ROLL_CHANCE`) and RimWorld (`ASSOCIATED_WEIGHT_MULTIPLIER`,
+      `OPTIONAL_ISSUE_INCLUSION_CHANCE`) hardcode it. Hero Siege's
+      wildcard chance is already exposed.
+
 - [ ] Factorio: checkboxes (no enemies, peaceful, pollution, evolution,
       expansion on/off) and map size are not rolled
 

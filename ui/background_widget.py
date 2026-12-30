@@ -34,6 +34,11 @@ class BackgroundWidget(QWidget):
         # and should be functionally invisible to interaction.
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
 
+    def set_image(self, image_path: Path | None) -> None:
+        """Swaps the art on a live widget, None paints nothing."""
+        self._pixmap = QPixmap(str(image_path)) if image_path else QPixmap()
+        self.update()
+
     def paintEvent(self, event):
         if self._pixmap.isNull():
             return

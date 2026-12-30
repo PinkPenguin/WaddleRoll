@@ -151,8 +151,11 @@ module's own `roller.py`, plus `ui/last_roll.py` for the shared
   ```
   Every save function reads the whole file and only updates its own
   key, so one section's save never clobbers another's hand-edited
-  values. `launcher_visuals`/`module_visuals` are deliberately hand-
-  edit-only — no in-app UI for them, by explicit request ("doesn't
+  values. A module's `ignore_background` has an in-app switch in the
+  back-button bar (shown only when the module has background art), next
+  to "Load background...", which copies an image in as
+  `assets/custom_background.*` (takes precedence, ships in builds). The
+  rest of `launcher_visuals`/`module_visuals` is hand-edit-only — no in-app UI for them, by explicit request ("doesn't
   have to be easily accessible, just don't want to juggle files to
   turn it off") — same status as `remember_last_roll` elsewhere: a
   real setting, just not one that needs a checkbox. All three sections

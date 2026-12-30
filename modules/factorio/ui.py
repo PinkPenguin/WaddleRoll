@@ -48,6 +48,16 @@ WARN       = "#e8a640"
 
 FONT_FAMILY = "Corbel"
 
+# The shell's unscoped background rule turns native scrollbars into
+# checkered blocks, so both scrolling widgets style their own.
+SCROLLBAR_QSS = f"""
+    QScrollBar:vertical {{ background: transparent; width: 8px; margin: 0; }}
+    QScrollBar::handle:vertical {{ background: {LIME_DIM}; min-height: 24px; }}
+    QScrollBar::handle:vertical:hover {{ background: {LIME}; }}
+    QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
+    QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: transparent; }}
+"""
+
 
 class HazardPlate(QWidget):
     """A square-edged plate with a diagonal hazard stripe along the top."""
@@ -176,7 +186,7 @@ class FactorioWidget(QWidget):
         self.input_edit = QPlainTextEdit()
         self.input_edit.setPlaceholderText("Paste it here: >>>...<<<")
         self.input_edit.setFixedHeight(70)
-        self.input_edit.setStyleSheet(f"QPlainTextEdit {{ {field_style} }}")
+        self.input_edit.setStyleSheet(f"QPlainTextEdit {{ {field_style} }}" + SCROLLBAR_QSS)
         self.input_edit.textChanged.connect(self._on_input_changed)
         input_plate.content.addWidget(self.input_edit)
         self.status_lbl = _label("", TEXT_DIM, 12)
@@ -205,7 +215,7 @@ class FactorioWidget(QWidget):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setWidget(self.changes_lbl)
-        scroll.setStyleSheet("QScrollArea { border: none; background: transparent; }")
+        scroll.setStyleSheet("QScrollArea { border: none; background: transparent; }" + SCROLLBAR_QSS)
         scroll.viewport().setObjectName("factorio_viewport")
         scroll.viewport().setStyleSheet("QWidget#factorio_viewport { background: transparent; }")
         result_plate.content.addWidget(scroll, stretch=1)
