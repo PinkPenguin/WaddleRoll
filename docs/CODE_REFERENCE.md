@@ -92,14 +92,15 @@ def load_hidden_module_ids() -> set[str]
 def save_hidden_module_ids(hidden_ids: set) -> None
 def load_launcher_visual_settings() -> dict   # {"ignore_background": bool, "ignore_logo": bool}
 def load_module_visual_settings(module_id: str) -> dict   # {"ignore_background": bool, "ignore_card": bool}
+def save_module_background_ignored(module_id: str, ignored: bool) -> None
 ```
 
 One file, `launcher_settings.yaml` at `get_app_root()`, three
 independent sections (`hidden_modules`, `launcher_visuals`,
 `module_visuals`) — every save function reads the whole file and only
 overwrites its own key. All three default permissive/visible when
-absent. `launcher_visuals`/`module_visuals` are hand-edit-only, no
-in-app UI by design.
+absent. A module's `ignore_background` has an in-app switch, the rest of
+`launcher_visuals`/`module_visuals` is hand-edit-only by design.
 
 ---
 
@@ -115,7 +116,8 @@ def _manage_visibility(self): ...                          # opens module_visibi
 def _open_module(self, module_id: str): ...                # lazy-builds+caches page, resizes window (static, not sizeHint-driven), switches stack
 def _show_picker(self): ...
 def _picker_size(self) -> tuple[int, int]                  # compute_picker_size(len(self._visible_modules()))
-def _wrap_with_back_button(self, module_widget, background_color) -> QWidget
+def _wrap_with_back_button(self, module_id, module_widget, background_color) -> QWidget
+def _background_buttons(self, module_id, module_widget, style) -> list[QPushButton]  # Load background... + On/Off, empty if the module draws none
 ```
 
 `self.modules: dict[str, GameModule]` (every discovered module,
@@ -336,8 +338,11 @@ class VersionBadge(QWidget):
 ```python
 class BackgroundWidget(QWidget):
     def __init__(self, image_path: Path | None, parent=None): ...   # no-op paint if image_path is None
+    def set_image(self, image_path: Path | None) -> None             # swaps art on a live widget
 def find_asset(assets_dir: Path, base_name: str) -> Path | None      # PNG checked first, then JPG/JPEG
 def find_module_background(assets_dir: Path | None) -> Path | None  # also checks that module's ignore_background setting
+def find_background_art(assets_dir: Path) -> Path | None           # custom_background.* first, then background.*
+def set_custom_background(assets_dir: Path, source: Path) -> Path  # copies source in as custom_background.*
 def find_module_card(assets_dir: Path | None) -> Path | None        # also checks that module's ignore_card setting
 def hex_to_rgba(hex_color: str, alpha: int) -> str
 def open_config_folder(path) -> None                                 # cross-platform folder opener
@@ -636,6 +641,10 @@ data, an unfamiliar layout raises `ExchangeError`. Spoiling rate is
 stored inverted, and so is Scale on the Terrain tab's Scale/Coverage
 rows (stored as frequency). `config/rolls.yaml` holds each setting's range (as
 multipliers of the user's value), harder direction and achievement flag.
+Notched sliders have the full 17% to 600% range, only landing on notches,
+held in by a bell curve (`SLIDER_SPREAD`). Keep Achievements leaves a
+protected setting alone at `KEEP_UNCHANGED_CHANCE`, otherwise moves it
+only the harder way.
 The pasted string is kept in `last_roll.yaml` so it never ships.
 
 ## Per-module `editor.py` — brief
@@ -661,7 +670,7 @@ Where modules differ today:
 
 | | Modules |
 |---|---|
-| Single "Manage Config" button (`open_manage_menu`) | WoW, PoE1, PoE2, Last Epoch, Fallout 4, Torchlight, Dota 2, Pokémon, Diablo II |
+| Single "Manage Config" button (`open_manage_menu`) | WoW, PoE1, PoE2, Last Epoch, Fallout 4, Torchlight, Dota 2, Pokémon, Diablo II, Factorio |
 | Separate tool buttons | Grim Dawn, Hero Siege, RimWorld |
 | Lock overlay in the result (`show_lock=True`) | WoW, Last Epoch, Torchlight, Dota 2, Pokémon, Diablo II |
 | Lock checkboxes | PoE1, PoE2, Grim Dawn, Hero Siege |
