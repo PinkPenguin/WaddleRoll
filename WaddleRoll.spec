@@ -36,10 +36,17 @@ module_names = [name for _, name, is_pkg in pkgutil.iter_modules(modules_pkg.__p
 hidden_imports = [f"modules.{name}.module" for name in module_names]
 print(f"[spec] discovered modules for hiddenimports: {module_names}")
 
+# Listed file by file, not folder by folder, so that the developer's own
+# roll data (which lives in the config folders) never ships in a release.
+PERSONAL_FILES = {"last_roll.yaml", "roll_history.yaml"}
+
 datas = [
-    (resource_dir, resource_dir)
+    (os.path.join(folder, name), folder)
     for pattern in ["assets", "modules/*/config", "modules/*/assets"]
     for resource_dir in glob.glob(pattern)
+    for folder, _, names in os.walk(resource_dir)
+    for name in names
+    if name not in PERSONAL_FILES
 ]
 
 a = Analysis(

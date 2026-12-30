@@ -200,7 +200,9 @@ deleted or a fresh folder.
 
 The spec needs no editing for a new module: it enumerates `modules/`
 itself for hidden imports, and globs `assets`, `modules/*/config` and
-`modules/*/assets` into `datas`.
+`modules/*/assets` into `datas`, file by file, leaving out
+`last_roll.yaml` and `roll_history.yaml` so the developer's own rolls
+never ship.
 
 ## Config system
 
